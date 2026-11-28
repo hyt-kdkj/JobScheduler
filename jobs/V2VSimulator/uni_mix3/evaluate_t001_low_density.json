@@ -1,0 +1,27 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "evaluate_uni_mix3_tr37885_{temporal_encoder}_t001_p1.0_slot299999_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method uni_mix3 --temporal-encoder {temporal_encoder} --channel-model tr37885 --mobility-trace-cache --scenario highway --num-vehicles 120 --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_two_stage --simple-max-hold-prob 1.0 --simple-top-fraction 1.0 --simple-temperature 0.01",
+      "matrix": {
+        "temporal_encoder": [
+          "lstm",
+          "transformer"
+        ]
+      }
+    },
+    {
+      "name": "evaluate_uni_mix3_tr37885_{temporal_encoder}_t001_p1.0_slot299999_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method uni_mix3 --temporal-encoder {temporal_encoder} --channel-model tr37885 --mobility-trace-cache --scenario urban --num-vehicles 200 --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_two_stage --simple-max-hold-prob 1.0 --simple-top-fraction 1.0 --simple-temperature 0.01",
+      "matrix": {
+        "temporal_encoder": [
+          "lstm",
+          "transformer"
+        ]
+      }
+    }
+  ]
+}

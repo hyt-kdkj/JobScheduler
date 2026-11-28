@@ -1,0 +1,15 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "plot_uni_mix3_tr37885_lstm_expqboltz_top50_t001_p1.0_slot299999_highway300",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 plot_evaluation.py --method uni_mix3 --temporal-encoder lstm --channel-model tr37885 --mobility-trace-cache --scenario highway --num-vehicles 300 --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --plot-only"
+    },
+    {
+      "name": "plot_uni_mix3_tr37885_lstm_expqboltz_top50_t001_p1.0_slot299999_urban500",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 plot_evaluation.py --method uni_mix3 --temporal-encoder lstm --channel-model tr37885 --mobility-trace-cache --scenario urban --num-vehicles 500 --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --plot-only"
+    }
+  ]
+}
