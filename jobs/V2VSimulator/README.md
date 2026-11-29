@@ -13,6 +13,7 @@
 ### 2. ディレクトリ構成とファイル命名規則
 - **ディレクトリ = 実験系統（トラック）**：1 実験系統ごとに 1 フォルダを切る（ファイル名にフォルダ名の重複接頭辞は付けない）。
 - **密度分離**：`evaluate` と `plot` は必ず **低密度（`low_density`）と高密度（`high_density`）** で別ファイルに分ける（Highway と Urban は同一ファイルにまとめる）。
+- **投入順**：同一バッチ内では Urban を Highway より先に定義する。GPU の空き状況に応じて両シナリオが並行実行される。
 - 各フォルダ内のファイル名は次の統一形式とする：
   - 学習：`train.json`
   - 評価：`evaluate[_<variant>]_{low,high}_density.json`
@@ -24,15 +25,17 @@
 
 | ディレクトリ | 条件 | バッチ |
 |---|---|---|
-| `baseline/` | SPS・IPMI、H120/U200 と H300/U500（既定 TR 36.885、5G NR 伝搬 `tr37885`、および新標準 **MCS 14 + TR 37.885 v2 + 1,100 ms + `[1, RRI]`** ベースライン） | `evaluate_low_density.json`、`evaluate_high_density.json`、`evaluate_tr37885_low_density.json`、`evaluate_tr37885_high_density.json`、`evaluate_mcs14_low_density.json`（4 ジョブ）、`evaluate_mcs14_high_density.json`（4 ジョブ） |
-| `iuc_mix/` | **新提案モデル**（TR 37.885 v2・MCS 14 20 PRB・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`ego8_iuc`；低密度先行、高密度バッチは低密度確定後のみ作成） | `train.json`（2 ジョブ）、`evaluate_low_density.json`（2 ジョブ）、`plot_low_density.json`（2 ジョブ） |
+| `baseline/` | SPS・IPMI、H120/U200 と H300/U500（既定 TR 36.885、5G NR 伝搬 `tr37885`、および新標準 **MCS 9 (QPSK, TBS 389 B) + TR 37.885 v2 + 1,100 ms + `[1, RRI]`** ベースライン） | `evaluate_low_density.json`、`evaluate_high_density.json`、`evaluate_tr37885_low_density.json`、`evaluate_tr37885_high_density.json`、`evaluate_mcs9_low_density.json`（4 ジョブ）、`evaluate_mcs9_high_density.json`（4 ジョブ） |
+| `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ） |
+| `iuc_mix2/` | `iuc_mix` の `uni_iuc2` Full プリセット（MCS 9、H120+U200 50:50 混合学習、500 ms・RSSI 対応・車両別集約・局所突合・資源依存重み）。低密度評価は slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較 | `train.json`（1 ジョブ）、`evaluate_low_density.json`（2 ジョブ）、`plot_low_density.json`（2 ジョブ） |
 | `ego_rsrp/` | 旧 TR 36.885 参照系統（自車基準 6 セクタ・復号 RSRP 時系列、H120/U200 ＋ 選抜 H300/U500；`expected_q` 選抜 `p0.9_top{1.0,0.5}`） | `train.json`、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json`、`evaluate_expected_q_{low,high}_density.json`、`plot_expected_q_{low,high}_density.json` |
 | `uni_mix/` | 単一統合モデル（TR 37.885・固定メートル `ego6_m4`・81 次元ピュア無線観測・物理アンカー撤廃・H120+U200 50:50 混合学習；0-byte 低密度全 3 スロット＋選抜高密度 `239999`/`269999`） | `train.json`（2 ジョブ）、`evaluate_{low,high}_density.json`（6 / 4 ジョブ）、`plot_{low,high}_density.json`（6 / 4 ジョブ） |
 | `uni_mix3/` | 旧プロファイル参照モデル（TR 37.885 v1、1 秒標準窓・固定メートル `ego6_c3`、H120+U200 50:50）。既定 `T=0.03, p=0.9`、`T=0.01, p=1.0`、**旧チャネル 0-byte 首位 `expected_q_boltzmann [p=1.0, T=0.01, top=50]`**（4 条件平均 `+1.84 pp`）、Gate 0 低密度診断（※新本命 `iuc_mix` + MCS 14 へ移行予定、参照保全） | `train.json`（2 ジョブ）、`evaluate_{low,high}_density.json`（12 / 4 ジョブ）、`plot_{low,high}_density.json`（12 / 4 ジョブ）、`evaluate_t001_{low,high}_density.json`（4 / 4 ジョブ）、`plot_t001_{low,high}_density.json`（4 / 4 ジョブ）、`evaluate_expq_boltz_top50_{low,high}_density.json`（2 / 2 ジョブ）、`plot_expq_boltz_top50_{low,high}_density.json`（2 / 2 ジョブ）、`evaluate_ceiling_t001_low_density.json`（2 ジョブ） |
 
 ### 整理履歴（2026-11-28〜29）
 - 不採用確定・廃止済みバッチを削除・剪定済み：`uni_mix/{evaluate,plot}_top50_low_density.json`、`uni_mix3/{evaluate,plot}_iuc_low_density.json`、`uni_mix3/t001` の `p=0.9`、`uni_mix3/expq_boltz` の劣位条件（`top=100` 全 4 ファイル・`p=0.9` 全件・`top=50:p=0.95`）、および機能削除済みの `uni_mix3/evaluate_info_limits_low_density.json`。
-- 連続指数保持 `expected_q_boltzmann` の高密度 6 ジョブが完走し、旧 TR 37.885 プロファイルにおける 0-byte 首位 **`p=1.0, T=0.01, top=50`**（4 条件平均 `+1.84 pp`）を確定。その後、TR 37.885 v2＋NR 下位層修正を完了し、新提案モデル **`iuc_mix`（MCS 14・20 PRB、2 bit×200 CSR 協調復号マップ、8 方角 One-hot 軽量 MLP、`ego8_iuc`）** 実装フェーズへ移行（完了後に `iuc_mix/` の `train.json`・`evaluate_low_density.json` を作成予定；高密度バッチは低密度確認後）。
+- 連続指数保持 `expected_q_boltzmann` の高密度 6 ジョブが完走し、旧 TR 37.885 プロファイルにおける 0-byte 首位 **`p=1.0, T=0.01, top=50`**（4 条件平均 `+1.84 pp`）を確定。その後、TR 37.885 v2＋NR 下位層修正を完了し、新提案モデル **`iuc_mix`（MCS 9・20 PRB・TBS 389 B、2 bit×200 CSR 協調復号マップ、8 方角 One-hot 軽量 MLP、`local_coop` 2 本柱 Masked Residual Gated Fusion）** のバッチ（`iuc_mix/train.json`・`evaluate_low_density.json`・`plot_low_density.json`）および `baseline/evaluate_mcs9_{low,high}_density.json` を整備済み。
+- ユーザー承認により `iuc_mix` の H300/U500 の評価・描画定義を先行作成。低密度バッチと同じ 1 条件を使用し、実行は学習済み slot 299999 と低密度結果の確認後。
 
 ```bash
 python3 scheduler.py submit-batch jobs/V2VSimulator/uni_mix3/evaluate_t001_high_density.json --dry-run
