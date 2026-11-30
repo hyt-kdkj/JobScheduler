@@ -5,7 +5,7 @@
   "jobs": [
     {
       "name": "train_iuc_mix2_mcs9_coop_on_mixed_h120_u200",
-      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 train_propose.py --method iuc_mix --cooperative-preset uni_iuc2 --seed 42 --mobility-trace-cache"
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 train_propose.py --method iuc_mix2 --seed 42 --mobility-trace-cache"
     }
   ]
 }
