@@ -1,0 +1,15 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "evaluate_iuc_mix_mcs9_coop_on_fixhold_argmax_top100_p0.8_slot299999_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario urban --num-vehicles 200 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode fixed_hold_argmax --simple-max-hold-prob 0.8"
+    },
+    {
+      "name": "evaluate_iuc_mix_mcs9_coop_on_fixhold_argmax_top100_p0.8_slot299999_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario highway --num-vehicles 120 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode fixed_hold_argmax --simple-max-hold-prob 0.8"
+    }
+  ]
+}

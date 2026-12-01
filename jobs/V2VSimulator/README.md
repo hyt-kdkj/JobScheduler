@@ -26,7 +26,7 @@
 | ディレクトリ | 条件 | バッチ |
 |---|---|---|
 | `baseline/` | SPS・IPMI、H120/U200 と H300/U500（既定 TR 36.885、5G NR 伝搬 `tr37885`、および新標準 **MCS 9 (QPSK, TBS 389 B) + TR 37.885 v2 + 1,100 ms + `[1, RRI]`** ベースライン） | `evaluate_low_density.json`、`evaluate_high_density.json`、`evaluate_tr37885_low_density.json`、`evaluate_tr37885_high_density.json`、`evaluate_mcs9_low_density.json`（4 ジョブ）、`evaluate_mcs9_high_density.json`（4 ジョブ） |
-| `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_{low,high}_density.json`・`plot_fixed_hold08_{low,high}_density.json`（各 2 ジョブ） |
+| `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_{low,high}_density.json`・`plot_fixed_hold08_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_argmax_{low,high}_density.json`・`plot_fixed_hold08_argmax_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix2/` | 独立した `--method iuc_mix2`。MCS 9・H120+U200 混合学習、協調履歴 100 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix3/` | 独立した `--method iuc_mix3`。MCS 9・H120+U200 混合学習、協調履歴 500 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix4/` | MCS 9・協調履歴 1,000 ms・50 B。送信サブチャネルの符号化、残差干渉判定、有界集約を追加。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway。高密度は先行定義） |
@@ -37,7 +37,7 @@
 ### `iuc_mix` 低密度推論スイープ（完了）
 
 - 評価・描画はそれぞれ `(p, T) = (0.95, 0.01), (0.90, 0.01), (1.00, 0.02), (0.95, 0.02)` を U200 / H120 で実行した。描画バッチ ID は `52c5f8c91d274ae2b4d10846d7bba6ba`。
-- `evaluate_low_density.json`・`plot_low_density.json` の基準 `p=1.00, T=0.01` が両シナリオで PRR 首位。スイープ定義は、保持上限と温度を個別に変えた場合の比較を再現するために保管する。
+- `evaluate_low_density.json`・`plot_low_density.json` の基準 `p=1.00, T=0.01` が両シナリオで PRR 首位。スイープバッチは実行用ディレクトリから整理済み。元の評価・描画定義はコミット `4471c10` の `iuc_mix/{evaluate,plot}_policy_sweep_low_density.json` にある。
 
 ### `iuc_mix` 動的保持の密度別比較
 
@@ -46,7 +46,9 @@
 
 ### `iuc_mix` 固定保持 0.8 の密度別比較
 
-- `{evaluate,plot}_fixed_hold08_low_density.json` と `{evaluate,plot}_fixed_hold08_high_density.json` は各 2 ジョブ。低密度は Urban 200 → Highway 120、高密度は Urban 500 → Highway 300 の順に定義する。両密度とも slot 299999 を用い、SPS／IPMI と保持確率 0.8 を揃える。移動時は全 SPS 代替候補から温度 0.01 で選ぶ。
+- softmax 版：`{evaluate,plot}_fixed_hold08_low_density.json` と `{evaluate,plot}_fixed_hold08_high_density.json`（各 2 ジョブ）。移動時は全 SPS 代替候補から温度 0.01 で選ぶ。
+- argmax 版：`{evaluate,plot}_fixed_hold08_argmax_low_density.json` と `{evaluate,plot}_fixed_hold08_argmax_high_density.json`（各 2 ジョブ）。移動時は全 SPS 代替候補のうち最も Q 値の高い資源を選ぶ。
+- いずれも低密度は Urban 200 → Highway 120、高密度は Urban 500 → Highway 300 の順で、slot 299999 を用い SPS／IPMI と保持確率 0.8 を揃える。
 
 ### 整理履歴（2026-11-28〜29）
 - 不採用確定・廃止済みバッチを削除・剪定済み：`uni_mix/{evaluate,plot}_top50_low_density.json`、`uni_mix3/{evaluate,plot}_iuc_low_density.json`、`uni_mix3/t001` の `p=0.9`、`uni_mix3/expq_boltz` の劣位条件（`top=100` 全 4 ファイル・`p=0.9` 全件・`top=50:p=0.95`）、および機能削除済みの `uni_mix3/evaluate_info_limits_low_density.json`。
