@@ -29,6 +29,7 @@
 | `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_policy_sweep_low_density.json`（8 ジョブ）、`plot_policy_sweep_low_density.json`（8 ジョブ） |
 | `iuc_mix2/` | 独立した `--method iuc_mix2`。MCS 9・H120+U200 混合学習、協調履歴 100 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix3/` | 独立した `--method iuc_mix3`。MCS 9・H120+U200 混合学習、協調履歴 500 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
+| `iuc_mix4/` | MCS 9・協調履歴 1,000 ms・50 B。送信サブチャネルの符号化、残差干渉判定、有界集約を追加。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway。高密度は先行定義） |
 | `ego_rsrp/` | 旧 TR 36.885 参照系統（自車基準 6 セクタ・復号 RSRP 時系列、H120/U200 ＋ 選抜 H300/U500；`expected_q` 選抜 `p0.9_top{1.0,0.5}`） | `train.json`、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json`、`evaluate_expected_q_{low,high}_density.json`、`plot_expected_q_{low,high}_density.json` |
 | `uni_mix/` | 単一統合モデル（TR 37.885・固定メートル `ego6_m4`・81 次元ピュア無線観測・物理アンカー撤廃・H120+U200 50:50 混合学習；0-byte 低密度全 3 スロット＋選抜高密度 `239999`/`269999`） | `train.json`（2 ジョブ）、`evaluate_{low,high}_density.json`（6 / 4 ジョブ）、`plot_{low,high}_density.json`（6 / 4 ジョブ） |
 | `uni_mix3/` | 旧プロファイル参照モデル（TR 37.885 v1、1 秒標準窓・固定メートル `ego6_c3`、H120+U200 50:50）。既定 `T=0.03, p=0.9`、`T=0.01, p=1.0`、**旧チャネル 0-byte 首位 `expected_q_boltzmann [p=1.0, T=0.01, top=50]`**（4 条件平均 `+1.84 pp`）、Gate 0 低密度診断（※新本命 `iuc_mix` + MCS 14 へ移行予定、参照保全） | `train.json`（2 ジョブ）、`evaluate_{low,high}_density.json`（12 / 4 ジョブ）、`plot_{low,high}_density.json`（12 / 4 ジョブ）、`evaluate_t001_{low,high}_density.json`（4 / 4 ジョブ）、`plot_t001_{low,high}_density.json`（4 / 4 ジョブ）、`evaluate_expq_boltz_top50_{low,high}_density.json`（2 / 2 ジョブ）、`plot_expq_boltz_top50_{low,high}_density.json`（2 / 2 ジョブ）、`evaluate_ceiling_t001_low_density.json`（2 ジョブ） |
@@ -37,6 +38,11 @@
 
 - 評価・描画はそれぞれ `(p, T) = (0.95, 0.01), (0.90, 0.01), (1.00, 0.02), (0.95, 0.02)` を U200 / H120 で実行した。描画バッチ ID は `52c5f8c91d274ae2b4d10846d7bba6ba`。
 - `evaluate_low_density.json`・`plot_low_density.json` の基準 `p=1.00, T=0.01` が両シナリオで PRR 首位。スイープ定義は、保持上限と温度を個別に変えた場合の比較を再現するために保管する。
+
+### `iuc_mix` 動的保持の密度別比較
+
+- `evaluate_dyn_hold_low_density.json` と `plot_dyn_hold_low_density.json` は各 6 ジョブ。既存の slot 299999 を使い、SCI のみの基準確率 0.85／0.80 と、0.85 に協調 `ego_tx` を併用する条件を比較する。SCI 閾値は −100 dBm、併用条件は β=0.5、失敗率オフセット 0.25、最小重み総和 1.0。
+- ユーザー指示により、動的保持の `{evaluate,plot}_dyn_hold_high_density.json`（各 6 ジョブ）と `iuc_mix4/{evaluate,plot}_high_density.json`（各 2 ジョブ）を先行定義した。いずれも低密度と同じ条件で Urban 500 → Highway 300 の順。投入条件の選抜は低密度結果の確認後に行う。
 
 ### 整理履歴（2026-11-28〜29）
 - 不採用確定・廃止済みバッチを削除・剪定済み：`uni_mix/{evaluate,plot}_top50_low_density.json`、`uni_mix3/{evaluate,plot}_iuc_low_density.json`、`uni_mix3/t001` の `p=0.9`、`uni_mix3/expq_boltz` の劣位条件（`top=100` 全 4 ファイル・`p=0.9` 全件・`top=50:p=0.95`）、および機能削除済みの `uni_mix3/evaluate_info_limits_low_density.json`。
