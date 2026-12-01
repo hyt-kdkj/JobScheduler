@@ -6,9 +6,9 @@
 
 ## 運用ルール・命名規則（厳守）
 
-### 1. 高密度シナリオ（Highway 300 / Urban 500）の選抜追加計測ポリシー
-- 高密度シナリオは計測時間が長いため、**すべての実験やパラメータ格子を高密度で網羅実行しない**。
-- **最初から `evaluate_*_high_density.json` / `plot_*_high_density.json` を作成してはいけない**。必ずまず **低密度（Highway 120 / Urban 200）** のバッチのみを作成・実行し、低密度でうまくいった条件の数件だけを選抜した後に、初めて高密度の追加計測用バッチを作成する。共通 SPS・IPMI の単体計測は先に定義する。
+### 1. 低密度・高密度バッチの同時作成ポリシー
+- 新規手法や新規推論条件の評価・描画バッチを作成する際は、**低密度（Highway 120 / Urban 200：`*_low_density.json`）と同時に、高密度（Highway 300 / Urban 500：`*_high_density.json`）のバッチもセットで作成する**。
+- 実際の投入タイミングは、計算リソース状況や低密度結果の確認状況に応じて選択する。
 
 ### 2. ディレクトリ構成とファイル命名規則
 - **ディレクトリ = 実験系統（トラック）**：1 実験系統ごとに 1 フォルダを切る（ファイル名にフォルダ名の重複接頭辞は付けない）。
@@ -26,7 +26,7 @@
 | ディレクトリ | 条件 | バッチ |
 |---|---|---|
 | `baseline/` | SPS・IPMI、H120/U200 と H300/U500（既定 TR 36.885、5G NR 伝搬 `tr37885`、および新標準 **MCS 9 (QPSK, TBS 389 B) + TR 37.885 v2 + 1,100 ms + `[1, RRI]`** ベースライン） | `evaluate_low_density.json`、`evaluate_high_density.json`、`evaluate_tr37885_low_density.json`、`evaluate_tr37885_high_density.json`、`evaluate_mcs9_low_density.json`（4 ジョブ）、`evaluate_mcs9_high_density.json`（4 ジョブ） |
-| `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_policy_sweep_low_density.json`（8 ジョブ）、`plot_policy_sweep_low_density.json`（8 ジョブ） |
+| `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_{low,high}_density.json`・`plot_fixed_hold08_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix2/` | 独立した `--method iuc_mix2`。MCS 9・H120+U200 混合学習、協調履歴 100 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix3/` | 独立した `--method iuc_mix3`。MCS 9・H120+U200 混合学習、協調履歴 500 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix4/` | MCS 9・協調履歴 1,000 ms・50 B。送信サブチャネルの符号化、残差干渉判定、有界集約を追加。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway。高密度は先行定義） |
@@ -43,6 +43,10 @@
 
 - `evaluate_dyn_hold_low_density.json` と `plot_dyn_hold_low_density.json` は各 6 ジョブ。既存の slot 299999 を使い、SCI のみの基準確率 0.85／0.80 と、0.85 に協調 `ego_tx` を併用する条件を比較する。SCI 閾値は −100 dBm、併用条件は β=0.5、失敗率オフセット 0.25、最小重み総和 1.0。
 - ユーザー指示により、動的保持の `{evaluate,plot}_dyn_hold_high_density.json`（各 6 ジョブ）と `iuc_mix4/{evaluate,plot}_high_density.json`（各 2 ジョブ）を先行定義した。いずれも低密度と同じ条件で Urban 500 → Highway 300 の順。投入条件の選抜は低密度結果の確認後に行う。
+
+### `iuc_mix` 固定保持 0.8 の密度別比較
+
+- `{evaluate,plot}_fixed_hold08_low_density.json` と `{evaluate,plot}_fixed_hold08_high_density.json` は各 2 ジョブ。低密度は Urban 200 → Highway 120、高密度は Urban 500 → Highway 300 の順に定義する。両密度とも slot 299999 を用い、SPS／IPMI と保持確率 0.8 を揃える。移動時は全 SPS 代替候補から温度 0.01 で選ぶ。
 
 ### 整理履歴（2026-11-28〜29）
 - 不採用確定・廃止済みバッチを削除・剪定済み：`uni_mix/{evaluate,plot}_top50_low_density.json`、`uni_mix3/{evaluate,plot}_iuc_low_density.json`、`uni_mix3/t001` の `p=0.9`、`uni_mix3/expq_boltz` の劣位条件（`top=100` 全 4 ファイル・`p=0.9` 全件・`top=50:p=0.95`）、および機能削除済みの `uni_mix3/evaluate_info_limits_low_density.json`。
