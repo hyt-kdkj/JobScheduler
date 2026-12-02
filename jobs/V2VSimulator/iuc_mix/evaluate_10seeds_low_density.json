@@ -1,0 +1,43 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "evaluate_iuc_mix_mcs9_coop_on_expqboltz_top50_t001_p1.0_slot299999_urban200_seed{seed}",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario urban --num-vehicles 200 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --analysis-seed {seed}",
+      "matrix": {
+        "seed": [
+          10000,
+          10001,
+          10002,
+          10003,
+          10004,
+          10005,
+          10006,
+          10007,
+          10008,
+          10009
+        ]
+      }
+    },
+    {
+      "name": "evaluate_iuc_mix_mcs9_coop_on_expqboltz_top50_t001_p1.0_slot299999_highway120_seed{seed}",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario highway --num-vehicles 120 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --analysis-seed {seed}",
+      "matrix": {
+        "seed": [
+          10000,
+          10001,
+          10002,
+          10003,
+          10004,
+          10005,
+          10006,
+          10007,
+          10008,
+          10009
+        ]
+      }
+    }
+  ]
+}

@@ -8,24 +8,8 @@
       "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario urban --num-vehicles 200 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --dynamic-hold-base 0.85 --dynamic-hold-rsrp-dbm -100"
     },
     {
-      "name": "evaluate_iuc_mix_mcs9_coop_on_expqboltz_top50_t001_p1.0_slot299999_urban200_dyn_hold_sci080",
-      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario urban --num-vehicles 200 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --dynamic-hold-base 0.80 --dynamic-hold-rsrp-dbm -100"
-    },
-    {
-      "name": "evaluate_iuc_mix_mcs9_coop_on_expqboltz_top50_t001_p1.0_slot299999_urban200_dyn_hold_sci085_tx050",
-      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario urban --num-vehicles 200 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --dynamic-hold-base 0.85 --dynamic-hold-rsrp-dbm -100 --dynamic-hold-tx-beta 0.5 --dynamic-hold-tx-offset 0.25"
-    },
-    {
       "name": "evaluate_iuc_mix_mcs9_coop_on_expqboltz_top50_t001_p1.0_slot299999_highway120_dyn_hold_sci085",
       "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario highway --num-vehicles 120 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --dynamic-hold-base 0.85 --dynamic-hold-rsrp-dbm -100"
-    },
-    {
-      "name": "evaluate_iuc_mix_mcs9_coop_on_expqboltz_top50_t001_p1.0_slot299999_highway120_dyn_hold_sci080",
-      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario highway --num-vehicles 120 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --dynamic-hold-base 0.80 --dynamic-hold-rsrp-dbm -100"
-    },
-    {
-      "name": "evaluate_iuc_mix_mcs9_coop_on_expqboltz_top50_t001_p1.0_slot299999_highway120_dyn_hold_sci085_tx050",
-      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix --scenario highway --num-vehicles 120 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --dynamic-hold-base 0.85 --dynamic-hold-rsrp-dbm -100 --dynamic-hold-tx-beta 0.5 --dynamic-hold-tx-offset 0.25"
     }
   ]
 }

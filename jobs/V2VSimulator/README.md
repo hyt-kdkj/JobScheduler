@@ -53,10 +53,21 @@ python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
 - 評価・描画はそれぞれ `(p, T) = (0.95, 0.01), (0.90, 0.01), (1.00, 0.02), (0.95, 0.02)` を U200 / H120 で実行した。描画バッチ ID は `52c5f8c91d274ae2b4d10846d7bba6ba`。
 - `evaluate_low_density.json`・`plot_low_density.json` の基準 `p=1.00, T=0.01` が両シナリオで PRR 首位。スイープバッチは実行用ディレクトリから整理済み。元の評価・描画定義はコミット `4471c10` の `iuc_mix/{evaluate,plot}_policy_sweep_low_density.json` にある。
 
+### `iuc_mix` と `iuc_mix4` の評価 10 シード比較
+
+- 各ディレクトリに `evaluate_10seeds_{low,high}_density.json` と `plot_10seeds_{low,high}_density.json` を配置。測定は 2 シナリオ × 10 シードで各 20 ジョブ。描画は各 2 ジョブ。低密度は Urban 200 → Highway 120、高密度は Urban 500 → Highway 300 の順。
+- 両手法で評価シード `10000`〜`10009` を揃える。各ジョブは `--analysis-only` を使用し、通信ウォームアップは Highway 10,000 ステップ、Urban 20,000 ステップ、測定は両方 100,000 ステップ（1 ms/step）。学習済み slot 299999 と既存の推論設定を使用する。
+- SPS・IPMI は同一シナリオ・同一シードのキャッシュを両手法で共有する。シード 10000 は既存の単一シード測定とチェックポイント・設定が一致すればキャッシュを再利用する。
+- 測定が完了したら対応する描画バッチを実行する。`plot_evaluation.py --analysis-only --analysis-seeds ...` は単一シードの保存済み測定を読み込み、シナリオ・手法ごとに `_10seeds_<ハッシュ>` を付けたディレクトリへ図表とシード別・平均・標本標準偏差を保存する。欠けている測定はシードを明示したエラーになる。
+
+### SPS・IPMI の評価 10 シード比較
+
+- `baseline/evaluate_10seeds_{low,high}_density.json` は SPS/IPMI × 2 シナリオ × 10 シードを独立測定する（各 40 ジョブ）。評価シードと通信ウォームアップ・測定時間は提案法の 10 シードバッチと同じ。保存済みの共通ベースラインを再利用できる。
+- 測定完了後、`baseline/plot_10seeds_{low,high}_density.json` は SPS と IPMI を同じ図に描画し、シード別 PRR・平均・標本標準偏差を `baseline/<無線プロファイル>/analysis_10seeds_<ハッシュ>/` に保存する（各 2 ジョブ）。
+
 ### `iuc_mix` 動的保持の密度別比較
 
-- `evaluate_dyn_hold_low_density.json` と `plot_dyn_hold_low_density.json` は各 6 ジョブ。既存の slot 299999 を使い、SCI のみの基準確率 0.85／0.80 と、0.85 に協調 `ego_tx` を併用する条件を比較する。SCI 閾値は −100 dBm、併用条件は β=0.5、失敗率オフセット 0.25、最小重み総和 1.0。
-- ユーザー指示により、動的保持の `{evaluate,plot}_dyn_hold_high_density.json`（各 6 ジョブ）と `iuc_mix4/{evaluate,plot}_high_density.json`（各 2 ジョブ）を先行定義した。いずれも低密度と同じ条件で Urban 500 → Highway 300 の順。投入条件の選抜は低密度結果の確認後に行う。
+- `{evaluate,plot}_dyn_hold_{low,high}_density.json` は各 2 ジョブ（Urban → Highway）。最良条件の **SCI-only 動的保持（`--dynamic-hold-base 0.85 --dynamic-hold-rsrp-dbm -100`）** のみを残置し、劣位の `sci080` および `sci085_tx050` は整理・削除済み。
 - 上位候補絞り込み版（`top25`、動的保持なし）：`{evaluate,plot}_top25_{low,high}_density.json`（各 2 ジョブ、Urban → Highway）。素体 `iuc_mix@299999`（`p=1.0, T=0.01`）の `--simple-top-fraction` を `0.5 → 0.25` へ絞り、`top50` との純粋比較を行う。
 
 ### `iuc_mix` 固定保持 0.8 の密度別比較
