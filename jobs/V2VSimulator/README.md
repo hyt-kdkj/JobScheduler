@@ -33,6 +33,7 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix3/` | 独立した `--method iuc_mix3`。MCS 9・H120+U200 混合学習、協調履歴 500 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix4/` | MCS 9・協調履歴 1,000 ms・50 B。`iuc_mix` から自車使用中サブチャネルを `11 = SUCCESS` 符号化する点のみ追加（旧残差干渉 RSSI 判定・有界集約は削除）。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway。高密度は先行定義） |
 | `iuc_mix5/` | 独立した `--method iuc_mix5`。MCS 9・協調履歴 1,000 ms・50 B。`iuc_mix` にアイデア 3（候補集合内の最新 S-RSSI 線形 `[0, 1]` 密度不変スケール化、入力 37 次元）を追加。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
+| `analysis/` | 単独解析・可視化バッチ。3 台直線配置（自車・受信車両・同一資源干渉車両）での距離 $(d, D)$ 別 PRR 測定・図表生成（TR 37.885 v2・MCS 9・各条件 2,000 試行） | `plot_cochannel_distance_prr.json`（2 件、Urban → Highway） |
 
 ### `iuc_mix` 低密度推論スイープ（完了）
 

@@ -1,0 +1,15 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "plot_cochannel_distance_prr_urban",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 analysis/plot_cochannel_distance_prr.py --scenario urban --trials 2000"
+    },
+    {
+      "name": "plot_cochannel_distance_prr_highway",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 analysis/plot_cochannel_distance_prr.py --scenario highway --trials 2000"
+    }
+  ]
+}
