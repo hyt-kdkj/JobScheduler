@@ -33,7 +33,18 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix3/` | 独立した `--method iuc_mix3`。MCS 9・H120+U200 混合学習、協調履歴 500 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix4/` | MCS 9・協調履歴 1,000 ms・50 B。`iuc_mix` から自車使用中サブチャネルを `11 = SUCCESS` 符号化する点のみ追加（旧残差干渉 RSSI 判定・有界集約は削除）。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway。高密度は先行定義） |
 | `iuc_mix5/` | 独立した `--method iuc_mix5`。MCS 9・協調履歴 1,000 ms・50 B。`iuc_mix` にアイデア 3（候補集合内の最新 S-RSSI 線形 `[0, 1]` 密度不変スケール化、入力 37 次元）を追加。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
-| `analysis/` | 単独解析・可視化バッチ。3 台直線配置（自車・受信車両・同一資源干渉車両）での距離 $(d, D)$ 別 PRR 測定・図表生成（TR 37.885 v2・MCS 9・各条件 2,000 試行） | `plot_cochannel_distance_prr.json`（2 件、Urban → Highway） |
+| `analysis/` | 3 台配置での同一資源干渉 PRR、および SPS 下での Tx–Rx センシング観測ズレ | `plot_cochannel_distance_prr.json`、`analyze_tx_rx_observation_gap_low_density.json`、`analyze_tx_rx_observation_gap_high_density.json`（各 2 件、Urban → Highway） |
+
+### SPS 下の Tx–Rx センシング観測ズレ
+
+- 低密度バッチは Urban 200 → Highway 120、高密度バッチは Urban 500 → Highway 300。各シナリオで SUMO 軌跡を使い、1,200 スロットの通信ウォームアップ後に 10,000 スロットを計測する。100 スロットごとに評価領域内の 300 m 以内の有向ペアを最大 512 組抽出する。`--mobility-trace-cache` で Urban の既存軌跡キャッシュと、解析専用の Highway SUMO 軌跡キャッシュを利用できる。
+- センシング履歴の平均信号電力にサブチャネル雑音を加えて dBm に変換する。両車が観測できた CSR 上で S-RSSI の差、順位相関、低干渉集合の一致率、Tx 低干渉→Rx 高干渉率を測る。低干渉 20% は、予約除外・フロー別選択窓を適用する前の S-RSSI 順位で定義する。
+- 出力は `Simulator/results/analysis/tx_rx_observation_gap/<scenario><台数>/summary.{json,csv,png}`。4 シナリオの JSON を集め、`Simulator/` から次のコマンドで横断比較図と JSON・CSV・Markdown を生成できる。
+
+```bash
+python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
+  results/analysis/tx_rx_observation_gap/{highway120,urban200,highway300,urban500}/summary.json
+```
 
 ### `iuc_mix` 低密度推論スイープ（完了）
 

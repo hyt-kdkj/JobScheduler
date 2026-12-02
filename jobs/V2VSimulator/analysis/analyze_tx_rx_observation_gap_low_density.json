@@ -1,0 +1,15 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "analyze_tx_rx_observation_gap_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 analysis/analyze_tx_rx_observation_gap.py --scenario urban --num-vehicles 200 --mobility-trace-cache"
+    },
+    {
+      "name": "analyze_tx_rx_observation_gap_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 analysis/analyze_tx_rx_observation_gap.py --scenario highway --num-vehicles 120 --mobility-trace-cache"
+    }
+  ]
+}
