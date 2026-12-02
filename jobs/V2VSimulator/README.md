@@ -23,17 +23,16 @@
 
 ## ディレクトリ一覧
 
+NR の LDPC/Polar 校正データが未配置のため、実行用バッチは既存の MCS 9 PHY を使う。旧 TR 36.885 と TR 37.885/MCS 7 単独のベースライン定義を整理し、手法間で PHY を揃えた。NR 用のテーブル条件と起動方法は V2VSimulator の `docs/nr_v2x_specification.md` を参照。
+
 | ディレクトリ | 条件 | バッチ |
 |---|---|---|
-| `baseline/` | SPS・IPMI、H120/U200 と H300/U500（既定 TR 36.885、5G NR 伝搬 `tr37885`、および新標準 **MCS 9 (QPSK, TBS 389 B) + TR 37.885 v2 + 1,100 ms + `[1, RRI]`** ベースライン） | `evaluate_low_density.json`、`evaluate_high_density.json`、`evaluate_tr37885_low_density.json`、`evaluate_tr37885_high_density.json`、`evaluate_mcs9_low_density.json`（4 ジョブ）、`evaluate_mcs9_high_density.json`（4 ジョブ） |
+| `baseline/` | SPS・IPMI。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・20% 候補抽出・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 4 ジョブ） |
 | `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_{low,high}_density.json`・`plot_fixed_hold08_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_top50_{low,high}_density.json`・`plot_fixed_hold08_top50_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_argmax_{low,high}_density.json`・`plot_fixed_hold08_argmax_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix2/` | 独立した `--method iuc_mix2`。MCS 9・H120+U200 混合学習、協調履歴 100 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix3/` | 独立した `--method iuc_mix3`。MCS 9・H120+U200 混合学習、協調履歴 500 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix4/` | MCS 9・協調履歴 1,000 ms・50 B。`iuc_mix` から自車使用中サブチャネルを `11 = SUCCESS` 符号化する点のみ追加（旧残差干渉 RSSI 判定・有界集約は削除）。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway。高密度は先行定義） |
 | `iuc_mix5/` | 独立した `--method iuc_mix5`。MCS 9・協調履歴 1,000 ms・50 B。`iuc_mix` にアイデア 3（候補集合内の最新 S-RSSI 線形 `[0, 1]` 密度不変スケール化、入力 37 次元）を追加。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
-| `ego_rsrp/` | 旧 TR 36.885 参照系統（自車基準 6 セクタ・復号 RSRP 時系列、H120/U200 ＋ 選抜 H300/U500；`expected_q` 選抜 `p0.9_top{1.0,0.5}`） | `train.json`、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json`、`evaluate_expected_q_{low,high}_density.json`、`plot_expected_q_{low,high}_density.json` |
-| `uni_mix/` | 単一統合モデル（TR 37.885・固定メートル `ego6_m4`・81 次元ピュア無線観測・物理アンカー撤廃・H120+U200 50:50 混合学習；0-byte 低密度全 3 スロット＋選抜高密度 `239999`/`269999`） | `train.json`（2 ジョブ）、`evaluate_{low,high}_density.json`（6 / 4 ジョブ）、`plot_{low,high}_density.json`（6 / 4 ジョブ） |
-| `uni_mix3/` | 旧プロファイル参照モデル（TR 37.885 v1、1 秒標準窓・固定メートル `ego6_c3`、H120+U200 50:50）。既定 `T=0.03, p=0.9`、`T=0.01, p=1.0`、**旧チャネル 0-byte 首位 `expected_q_boltzmann [p=1.0, T=0.01, top=50]`**（4 条件平均 `+1.84 pp`）、Gate 0 低密度診断（※新本命 `iuc_mix` + MCS 14 へ移行予定、参照保全） | `train.json`（2 ジョブ）、`evaluate_{low,high}_density.json`（12 / 4 ジョブ）、`plot_{low,high}_density.json`（12 / 4 ジョブ）、`evaluate_t001_{low,high}_density.json`（4 / 4 ジョブ）、`plot_t001_{low,high}_density.json`（4 / 4 ジョブ）、`evaluate_expq_boltz_top50_{low,high}_density.json`（2 / 2 ジョブ）、`plot_expq_boltz_top50_{low,high}_density.json`（2 / 2 ジョブ）、`evaluate_ceiling_t001_low_density.json`（2 ジョブ） |
 
 ### `iuc_mix` 低密度推論スイープ（完了）
 
@@ -58,5 +57,5 @@
 - ユーザー承認により `iuc_mix` の H300/U500 の評価・描画定義を先行作成。低密度バッチと同じ 1 条件を使用し、実行は学習済み slot 299999 と低密度結果の確認後。
 
 ```bash
-python3 scheduler.py submit-batch jobs/V2VSimulator/uni_mix3/evaluate_t001_high_density.json --dry-run
+python3 scheduler.py submit-batch jobs/V2VSimulator/baseline/evaluate_low_density.json --dry-run
 ```
