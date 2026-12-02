@@ -35,15 +35,17 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix5/` | 独立した `--method iuc_mix5`。MCS 9・協調履歴 1,000 ms・50 B。`iuc_mix` にアイデア 3（候補集合内の最新 S-RSSI 線形 `[0, 1]` 密度不変スケール化、入力 37 次元）を追加。H120+U200 混合学習後、slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で比較 | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `analysis/` | 3 台配置での同一資源干渉 PRR、および SPS 下での Tx–Rx センシング観測ズレ | `plot_cochannel_distance_prr.json`、`analyze_tx_rx_observation_gap_low_density.json`、`analyze_tx_rx_observation_gap_high_density.json`（各 2 件、Urban → Highway） |
 
+- `plot_cochannel_distance_prr.json` の PNG・CSV は、既定で `Simulator/save_results/analysis_results/cochannel_distance_prr/` に保存する。
+
 ### SPS 下の Tx–Rx センシング観測ズレ
 
 - 低密度バッチは Urban 200 → Highway 120、高密度バッチは Urban 500 → Highway 300。各シナリオで SUMO 軌跡を使い、1,200 スロットの通信ウォームアップ後に 10,000 スロットを計測する。100 スロットごとに評価領域内の 300 m 以内の有向ペアを最大 512 組抽出する。`--mobility-trace-cache` で Urban の既存軌跡キャッシュと、解析専用の Highway SUMO 軌跡キャッシュを利用できる。
 - センシング履歴の平均信号電力にサブチャネル雑音を加えて dBm に変換する。両車が観測できた CSR 上で S-RSSI の差、順位相関、低干渉集合の一致率、Tx 低干渉→Rx 高干渉率を測る。低干渉 20% は、予約除外・フロー別選択窓を適用する前の S-RSSI 順位で定義する。
-- 出力は `Simulator/results/analysis/tx_rx_observation_gap/<scenario><台数>/summary.{json,csv,png}`。4 シナリオの JSON を集め、`Simulator/` から次のコマンドで横断比較図と JSON・CSV・Markdown を生成できる。
+- 既定の出力先は `Simulator/save_results/analysis/tx_rx_observation_gap/<scenario><台数>/`。個別結果は `summary.json`、`summary.csv` と指標ごとの `summary_<指標>.png` 4 枚を生成する。`V2V_SAVE_RESULTS_DIR` で保存ルートを変更できる。4 シナリオの JSON を集め、`Simulator/` から次のコマンドで指標ごとの横断比較図 `scenario_comparison_<指標>.png` と JSON・CSV・Markdown を生成できる。
 
 ```bash
 python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
-  results/analysis/tx_rx_observation_gap/{highway120,urban200,highway300,urban500}/summary.json
+  save_results/analysis/tx_rx_observation_gap/{highway120,urban200,highway300,urban500}/summary.json
 ```
 
 ### `iuc_mix` 低密度推論スイープ（完了）
@@ -55,6 +57,7 @@ python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
 
 - `evaluate_dyn_hold_low_density.json` と `plot_dyn_hold_low_density.json` は各 6 ジョブ。既存の slot 299999 を使い、SCI のみの基準確率 0.85／0.80 と、0.85 に協調 `ego_tx` を併用する条件を比較する。SCI 閾値は −100 dBm、併用条件は β=0.5、失敗率オフセット 0.25、最小重み総和 1.0。
 - ユーザー指示により、動的保持の `{evaluate,plot}_dyn_hold_high_density.json`（各 6 ジョブ）と `iuc_mix4/{evaluate,plot}_high_density.json`（各 2 ジョブ）を先行定義した。いずれも低密度と同じ条件で Urban 500 → Highway 300 の順。投入条件の選抜は低密度結果の確認後に行う。
+- 上位候補絞り込み版（`top25`、動的保持なし）：`{evaluate,plot}_top25_{low,high}_density.json`（各 2 ジョブ、Urban → Highway）。素体 `iuc_mix@299999`（`p=1.0, T=0.01`）の `--simple-top-fraction` を `0.5 → 0.25` へ絞り、`top50` との純粋比較を行う。
 
 ### `iuc_mix` 固定保持 0.8 の密度別比較
 
