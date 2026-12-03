@@ -1,0 +1,15 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "analyze_tx_rx_observation_gap_bin25_urban500",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 analysis/analyze_tx_rx_observation_gap.py --scenario urban --num-vehicles 500 --mobility-trace-cache --distance-bin-width-m 25 --output-dir save_results/analysis/tx_rx_observation_gap/top10_bin25"
+    },
+    {
+      "name": "analyze_tx_rx_observation_gap_bin25_highway300",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 analysis/analyze_tx_rx_observation_gap.py --scenario highway --num-vehicles 300 --mobility-trace-cache --distance-bin-width-m 25 --output-dir save_results/analysis/tx_rx_observation_gap/top10_bin25"
+    }
+  ]
+}
