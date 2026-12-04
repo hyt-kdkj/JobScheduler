@@ -9,7 +9,8 @@
       "matrix": {
         "agent": [
           "SPS",
-          "IPMI"
+          "IPMI",
+          "FHIR"
         ],
         "seed": [
           10000,
@@ -31,7 +32,8 @@
       "matrix": {
         "agent": [
           "SPS",
-          "IPMI"
+          "IPMI",
+          "FHIR"
         ],
         "seed": [
           10000,

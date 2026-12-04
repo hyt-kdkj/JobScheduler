@@ -27,7 +27,7 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 
 | ディレクトリ | 条件 | バッチ |
 |---|---|---|
-| `baseline/` | SPS・IPMI。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・20% 候補抽出・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 4 ジョブ） |
+| `baseline/` | SPS・IPMI・FHIR（trigger なし）。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・20% 候補抽出・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 6 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 60 ジョブ） |
 | `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_{low,high}_density.json`・`plot_fixed_hold08_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_top50_{low,high}_density.json`・`plot_fixed_hold08_top50_{low,high}_density.json`（各 2 ジョブ）、`evaluate_fixed_hold08_argmax_{low,high}_density.json`・`plot_fixed_hold08_argmax_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix2/` | 独立した `--method iuc_mix2`。MCS 9・H120+U200 混合学習、協調履歴 100 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
 | `iuc_mix3/` | 独立した `--method iuc_mix3`。MCS 9・H120+U200 混合学習、協調履歴 500 ms。slot 299999・`expected_q_boltzmann`（`p=1.0, T=0.01, top=50%`）で SPS/IPMI と比較（高密度バッチはユーザー指示により先行定義、低密度確認後に実行） | `train.json`（1 件）、`evaluate_{low,high}_density.json`・`plot_{low,high}_density.json`（各 2 件、Urban → Highway） |
@@ -36,6 +36,8 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `analysis/` | 3 台配置での同一資源干渉 PRR、および SPS 下での Tx–Rx センシング観測ズレ（50 m 刻み / 25 m 刻み） | `plot_cochannel_distance_prr.json`、`analyze_tx_rx_observation_gap_{low,high}_density.json`、`analyze_tx_rx_observation_gap_bin25_{low,high}_density.json`（各 2 件、Urban → Highway） |
 
 - `plot_cochannel_distance_prr.json` の PNG・CSV は、既定で `Simulator/save_results/analysis_results/cochannel_distance_prr/` に保存する。
+
+共通ベースラインバッチの `agent` 行列は SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SPS 候補除外を追加し、即時の RC リセットは使用しない。低密度の結果を確認してから高密度を実行する。
 
 ### SPS 下の Tx–Rx センシング観測ズレ
 
@@ -60,10 +62,10 @@ python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
 - SPS・IPMI は同一シナリオ・同一シードのキャッシュを両手法で共有する。シード 10000 は既存の単一シード測定とチェックポイント・設定が一致すればキャッシュを再利用する。
 - 測定が完了したら対応する描画バッチを実行する。`plot_evaluation.py --analysis-only --analysis-seeds ...` は単一シードの保存済み測定を読み込み、シナリオ・手法ごとに `_10seeds_<ハッシュ>` を付けたディレクトリへ図表とシード別・平均・標本標準偏差を保存する。欠けている測定はシードを明示したエラーになる。
 
-### SPS・IPMI の評価 10 シード比較
+### SPS・IPMI・FHIR の評価 10 シード比較
 
-- `baseline/evaluate_10seeds_{low,high}_density.json` は SPS/IPMI × 2 シナリオ × 10 シードを独立測定する（各 40 ジョブ）。評価シードと通信ウォームアップ・測定時間は提案法の 10 シードバッチと同じ。保存済みの共通ベースラインを再利用できる。
-- 測定完了後、`baseline/plot_10seeds_{low,high}_density.json` は SPS と IPMI を同じ図に描画し、シード別 PRR・平均・標本標準偏差を `baseline/<無線プロファイル>/analysis_10seeds_<ハッシュ>/` に保存する（各 2 ジョブ）。
+- `baseline/evaluate_10seeds_{low,high}_density.json` は SPS/IPMI/FHIR × 2 シナリオ × 10 シードを独立測定する（各 60 ジョブ）。評価シードと通信ウォームアップ・測定時間は提案法の 10 シードバッチと同じ。保存済みの共通ベースラインを再利用できる。
+- 測定完了後、`plot_evaluation.py --agents SPS IPMI FHIR --analysis-only --analysis-seeds 10000 10001 10002 10003 10004 10005 10006 10007 10008 10009` に対象シナリオと台数を指定すると、3 手法を同じ図に描画し、シード別 PRR・平均・標本標準偏差を `baseline/<無線プロファイル>/analysis_10seeds_<ハッシュ>/` に保存する。
 
 ### `iuc_mix` 動的保持の密度別比較
 
