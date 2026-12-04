@@ -15,6 +15,12 @@ import urllib.request
 
 
 PACKAGES = {
+    '580.178.04': (
+        ('libnvidia-compute-580_580.178.04-1ubuntu1_amd64.deb',
+         'a35704837e1ff2ce1263f572ed59b51e2d58558dfe8cf3ac23bbf6e39f361f92'),
+        ('libnvidia-gpucomp-580_580.178.04-1ubuntu1_amd64.deb',
+         'b4a613d7efa89b94cad620161a7b42494b2e78b395543c685f4ba494036a594b'),
+    ),
     '580.173.02': (
         ('libnvidia-compute-580_580.173.02-1ubuntu1_amd64.deb',
          'bc06b7517819f2fa4a18811272987ab16b4c8f3d4ae555731b7f4c09695d7dd6'),
