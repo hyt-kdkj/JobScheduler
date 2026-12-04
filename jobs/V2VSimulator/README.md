@@ -41,7 +41,7 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 
 ### SPS 下の Tx–Rx センシング観測ズレ
 
-- 低密度バッチは Urban 200 → Highway 120、高密度バッチは Urban 500 → Highway 300。各シナリオで SUMO 軌跡を使い、1,200 スロットの通信ウォームアップ後に 20,000 スロット（20 秒）を計測する。1,000 スロット（1 秒）ごとに計 20 回、評価領域内の 300 m 以内の有向ペアを最大 512 組抽出する。`--mobility-trace-cache` で Urban の既存軌跡キャッシュと、解析専用の Highway SUMO 軌跡キャッシュを利用できる。
+- 低密度バッチは Urban 200 → Highway 120、高密度バッチは Urban 500 → Highway 300。各シナリオで SUMO 軌跡を使い、1,200 スロットの通信ウォームアップ後に 30,000 スロット（30 秒）を計測する。100 スロット（0.1 秒）ごとに計 300 回、評価領域内の 300 m 以内の有向ペアを最大 512 組抽出する。`--mobility-trace-cache` で Urban の既存軌跡キャッシュと、解析専用の Highway SUMO 軌跡キャッシュを利用できる。
 - センシング履歴の平均信号電力にサブチャネル雑音を加えて dBm に変換する。両車が観測できた CSR 上で S-RSSI の差、順位相関、低干渉集合の一致率を測る。主指標は低干渉上位 10% の一致率と、Tx の低干渉上位 10% が Rx の高干渉側 10% に入る割合。集合は予約除外・フロー別選択窓を適用する前の S-RSSI 順位で定義する。
 - 既定の出力先は `Simulator/save_results/analysis/tx_rx_observation_gap/top10/<scenario><台数>/`。個別結果は `summary.json`、`summary.csv` と指標ごとの `summary_<指標>.png` 4 枚を生成する。`V2V_SAVE_RESULTS_DIR` で保存ルートを変更できる。4 シナリオの JSON を集め、`Simulator/` から次のコマンドで指標ごとの横断比較図 `scenario_comparison_<指標>.png` と JSON・CSV・Markdown を生成できる。
 
