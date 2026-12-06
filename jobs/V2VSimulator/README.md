@@ -59,7 +59,7 @@ python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
 
 - 各ディレクトリに `evaluate_10seeds_{low,high}_density.json` と `plot_10seeds_{low,high}_density.json` を配置。測定は 2 シナリオ × 10 シードで各 20 ジョブ。描画は各 2 ジョブ。低密度は Urban 200 → Highway 120、高密度は Urban 500 → Highway 300 の順。
 - 両手法で評価シード `10000`〜`10009` を揃える。各ジョブは `--analysis-only` を使用し、通信ウォームアップは Highway 10,000 ステップ、Urban 20,000 ステップ、測定は両方 100,000 ステップ（1 ms/step）。学習済み slot 299999 と既存の推論設定を使用する。
-- SPS・IPMI・FHIR は同一シナリオ・同一シードのキャッシュを共有する（`iuc_mix/plot*.json` は `--agents SPS IPMI FHIR Propose` で 4 手法を一括描画）。シード 10000 は既存の単一シード測定とチェックポイント・設定が一致すればキャッシュを再利用する。
+- SPS・IPMI・FHIR は同一シナリオ・同一シードのキャッシュを共有する（`iuc_mix/plot*.json` は `--agents SPS FHIR IPMI Propose` で 4 手法を一括描画）。シード 10000 は既存の単一シード測定とチェックポイント・設定が一致すればキャッシュを再利用する。
 - 測定が完了したら対応する描画バッチを実行する。`plot_evaluation.py --analysis-only --analysis-seeds ...` は単一シードの保存済み測定を読み込み、シナリオ・手法ごとに `_10seeds_<ハッシュ>` を付けたディレクトリへ図表とシード別・平均・標本標準偏差を保存する。欠けている測定はシードを明示したエラーになる。
 
 ### SPS・IPMI・FHIR の評価 10 シード比較
