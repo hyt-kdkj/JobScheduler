@@ -29,7 +29,9 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 |---|---|---|
 | `baseline/` | SPS・IPMI・FHIR（trigger なし）。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・20% 候補抽出・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 6 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 60 ジョブ） |
 | `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 20 ジョブ）、`plot_10seeds_{low,high}_density.json`（各 2 ジョブ） |
-| `analysis/` | 3 台配置での同一資源干渉 PRR、および SPS 下での Tx–Rx センシング観測ズレ（50 m 刻み / 25 m 刻み） | `plot_cochannel_distance_prr.json`、`analyze_tx_rx_observation_gap_bin25_low_density.json`（2 ジョブ、Urban → Highway） |
+| `iuc_mix2/` | `iuc_mix` と同条件で、協調マップの重み MLP に自車基準の相対前方位置・相対右位置・相対距離を入力する。MLP 入力は 7 次元、協調特徴は 16 次元 | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json`（各 2 ジョブ） |
+| `iuc_mix3/` | `iuc_mix` と同条件で、`separate_ego_tx=False` により協調特徴を 11 次元にする。重み MLP の入力は 8 方角 One-hot を含む 13 次元 | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json`（各 2 ジョブ） |
+| `analysis/` | 3 台配置での同一資源干渉 PRR、および SPS 下での Tx–Rx センシング観測ズレ（25 m 刻み） | `plot_cochannel_distance_prr.json`、`analyze_tx_rx_observation_gap_bin25_low_density.json`（2 ジョブ、Urban → Highway） |
 
 - `plot_cochannel_distance_prr.json` の PNG・CSV は、既定で `Simulator/save_results/analysis_results/cochannel_distance_prr/` に保存する。
 
@@ -39,12 +41,17 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 
 - 低密度バッチは Urban 200 → Highway 120。各シナリオで SUMO 軌跡を使い、1,200 スロットの通信ウォームアップ後に 30,000 スロット（30 秒）を計測する。100 スロット（0.1 秒）ごとに計 300 回、評価領域内の 300 m 以内の有向ペアを最大 512 組抽出する。`--mobility-trace-cache` で Urban の既存軌跡キャッシュと、解析専用の Highway SUMO 軌跡キャッシュを利用できる。
 - センシング履歴の平均信号電力にサブチャネル雑音を加えて dBm に変換する。両車が観測できた CSR 上で S-RSSI の差、順位相関、低干渉集合の一致率を測る。主指標は低干渉上位 10% の一致率と、Tx の低干渉上位 10% が Rx の高干渉側 10% に入る割合。集合は予約除外・フロー別選択窓を適用する前の S-RSSI 順位で定義する。
-- 既定の出力先は `Simulator/save_results/analysis/tx_rx_observation_gap/top10/<scenario><台数>/`。個別結果は `summary.json`、`summary.csv` と指標ごとの `summary_<指標>.png` 4 枚を生成する。`V2V_SAVE_RESULTS_DIR` で保存ルートを変更できる。4 シナリオの JSON を集め、`Simulator/` から次のコマンドで指標ごとの横断比較図 `scenario_comparison_<指標>.png` と JSON・CSV・Markdown を生成できる。
+- バッチの出力先は `Simulator/save_results/analysis/tx_rx_observation_gap/top10_bin25/<scenario><台数>/`。個別結果は `summary.json`、`summary.csv` と指標ごとの `summary_<指標>.png` 4 枚を生成する。`V2V_SAVE_RESULTS_DIR` で保存ルートを変更できる。低密度 2 シナリオの JSON を集め、`Simulator/` から次のコマンドで指標ごとの横断比較図 `scenario_comparison_<指標>.png` と JSON・CSV・Markdown を生成できる。
 
 ```bash
 python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
-  save_results/analysis/tx_rx_observation_gap/top10/{highway120,urban200,highway300,urban500}/summary.json
+  save_results/analysis/tx_rx_observation_gap/top10_bin25/{highway120,urban200}/summary.json
 ```
+
+### `iuc_mix2`・`iuc_mix3` の学習・評価
+
+- 学習は H120/U200 の混合学習。評価・描画は各手法の slot 299999 と、`iuc_mix` と同じ推論設定（`p=1.0, T=0.01, top=50%`）を使う。
+- 低密度は Urban 200 → Highway 120、高密度は Urban 500 → Highway 300。描画は保存済みの評価を読み込む。FHIR の測定には対応する `baseline/evaluate_{low,high}_density.json` を使う。
 
 ### `iuc_mix` 低密度推論スイープ（完了）
 
