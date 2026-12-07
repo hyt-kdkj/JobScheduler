@@ -119,6 +119,68 @@ def submit(request):
     return job
 
 
+def submit_group(request):
+    jobs = request['jobs']
+    if len(jobs) != 2 or len({j['id'] for j in jobs}) != 2:
+        raise ValueError('A shared allocation requires exactly two different jobs')
+    leader = jobs[0]['id']
+    paths = [directory(j['id']) for j in jobs]
+    # A previous invocation may have died partway through the journal writes.
+    # Its allocation intent is durable before any sbatch can be sent.
+    group_file = paths[0] / 'group.json'
+    if group_file.exists():
+        if set(json.loads(group_file.read_text())['members']) != {j['id'] for j in jobs}:
+            return {'jobs': [submit(dict(request, job=j)) for j in jobs]}
+        results = []
+        for job, path in zip(jobs, paths):
+            if (path / 'job.json').exists():
+                results.append(json.loads((path / 'job.json').read_text()))
+            else:
+                path.mkdir(mode=0o700, parents=True, exist_ok=True)
+                job.update(status='unknown', allocation_id=leader,
+                           error='Interrupted group submission; no automatic resubmission')
+                save(path / 'job.json', job)
+                results.append(job)
+        return {'jobs': results}
+    if any((p / 'job.json').exists() for p in paths):
+        # Another PC may already have submitted/cancelled one of these UUIDs.
+        return {'jobs': [submit(dict(request, job=j)) for j in jobs]}
+    for path in paths:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    save(group_file, {'members': [j['id'] for j in jobs]})
+    for job, path in zip(jobs, paths):
+        job.update(status='dispatching', allocation_id=leader,
+                   allocation_members=[j['id'] for j in jobs], submitted=time.time())
+        (path / 'slurm_remote.py').write_text(request['worker_source'])
+        (path / 'container_runtime.py').write_text(request['container_source'])
+        save(path / 'job.json', job)
+    (paths[0] / 'slurm_group.py').write_text(request['group_source'])
+    (paths[0] / 'batch.sh').write_text('#!/bin/bash\nset -euo pipefail\nexec ' + shlex.join(
+        ['/usr/bin/python3', '-u', str(paths[0] / 'slurm_group.py'), leader]) + '\n')
+    command = batch_command(jobs[0], paths[0], [])
+    # The coordinator has its own log; individual workers retain output.log.
+    command = [('--output=' + str(paths[0] / 'allocation.log')) if x.startswith('--output=')
+               else ('--error=' + str(paths[0] / 'allocation.log')) if x.startswith('--error=')
+               else x for x in command]
+    try:
+        result = run(command)
+        if result.returncode:
+            for job in jobs:
+                job.update(status='failed', finished=time.time(), error=result.stderr.strip()[-2000:])
+        else:
+            value = result.stdout.strip().split(';')[0]
+            if not value.isdigit():
+                raise RuntimeError('Unrecognized sbatch response')
+            for job in jobs:
+                job.update(status='queued', slurm_id=value)
+    except (OSError, subprocess.TimeoutExpired, RuntimeError) as exc:
+        for job in jobs:
+            job.update(status='unknown', error='Group submission outcome uncertain: ' + str(exc))
+    for job, path in zip(jobs, paths):
+        save(path / 'job.json', job)
+    return {'jobs': jobs}
+
+
 def listing():
     text = checked(['squeue', '-h', '-u', str(os.getuid()), '-o', '%i|%j|%T|%N|%r'])
     return {row[1]: row for line in text.splitlines() if len(row := line.split('|', 4)) == 5}
@@ -126,7 +188,7 @@ def listing():
 
 def refresh(job, live):
     path = directory(job['id'])
-    row = live.get('js-' + job['id'])
+    row = live.get('js-' + job.get('allocation_id', job['id']))
     if row:
         job['slurm_id'] = row[0]
         job['slurm_state'] = row[2]
@@ -191,6 +253,18 @@ def cancel(job_id, client_job=None):
     if job['status'] in TERMINAL:
         return job
     job = refresh(job, listing())
+    if job.get('allocation_members') and job['status'] not in TERMINAL:
+        (path / 'cancel.request').touch()
+        if not (path / 'runtime.json').exists():
+            job.update(status='cancelled', finished=time.time(), exit_code=None)
+        else:
+            job.update(status='cancelling', cancel_requested=True)
+        save(path / 'job.json', job)
+        members = [directory(i) for i in job['allocation_members']]
+        if all((p / 'cancel.request').exists() or
+               json.loads((p / 'job.json').read_text())['status'] in TERMINAL for p in members):
+            checked(['scancel', '--full', job['slurm_id']])
+        return job
     if job['status'] not in TERMINAL:
         if not job.get('slurm_id'):
             raise RuntimeError('Submission outcome uncertain; identify the Slurm job before cancelling')
@@ -235,18 +309,27 @@ def worker(job_id):
     try:
         if job.get('slurm_id') and job['slurm_id'] != os.environ['SLURM_JOB_ID']:
             raise RuntimeError('Slurm allocation does not match the job record')
+        if (path / 'cancel.request').exists():
+            stop(signal.SIGTERM, None)
         # All Docker preparation and GPU inspection happens AFTER allocation.
-        template_started_here = runtime.template_running(req) is not True
-        print('Preparing container environment inside Slurm allocation on ' + host, flush=True)
-        inv = runtime.probe(req)
-        gpus = [g for g in inv['gpus'] if not g['excluded'] and g['idle']
-                and g['available_mib'] >= job['min_free_mib']]
-        if not gpus:
-            raise RuntimeError('No idle eligible GPU in the allocated node; direct/external jobs may still be running')
-        def priority(gpu):
-            return max((v for k, v in job['gpu_priorities'].items()
-                        if k.casefold() in gpu['name'].casefold()), default=0)
-        gpu = max(gpus, key=priority)
+        if job.get('allocation_members'):
+            assigned = json.loads((path / 'assignment.json').read_text())
+            if assigned['slurm_id'] != os.environ['SLURM_JOB_ID'] or assigned['host'] != host:
+                raise RuntimeError('GPU assignment does not match this allocation')
+            os.sched_setaffinity(0, assigned['cpus'])
+            gpu = assigned['gpu']
+        else:
+            template_started_here = runtime.template_running(req) is not True
+            print('Preparing container environment inside Slurm allocation on ' + host, flush=True)
+            inv = runtime.probe(req)
+            gpus = [g for g in inv['gpus'] if not g['excluded'] and g['idle']
+                    and g['available_mib'] >= job['min_free_mib']]
+            if not gpus:
+                raise RuntimeError('No idle eligible GPU in the allocated node; direct/external jobs may still be running')
+            def priority(gpu):
+                return max((v for k, v in job['gpu_priorities'].items()
+                            if k.casefold() in gpu['name'].casefold()), default=0)
+            gpu = max(gpus, key=priority)
         req['gpu'] = gpu['uuid']
         data.update(gpu=gpu['uuid'], gpu_index=gpu['index'], gpu_name=gpu['name'])
         save(path / 'runtime.json', data)
@@ -260,6 +343,8 @@ def worker(job_id):
         for key in ('SLURM_JOB_ID', 'SLURM_JOB_NODELIST', 'SLURM_JOB_PARTITION', 'SLURM_CPUS_PER_TASK'):
             if key in os.environ:
                 command[2:2] = ['--env', key + '=' + os.environ[key]]
+        if job.get('allocation_members'):
+            command[2:2] = ['--env', 'TF_FORCE_GPU_ALLOW_GROWTH=true']
         if job['slurm'].get('mem'):
             # Slurm accepts MiB by default; Docker accepts bytes by default.
             mem = job['slurm']['mem']
@@ -308,6 +393,8 @@ def main(req):
         action = req['action']
         if action == 'submit':
             return submit(req)
+        if action == 'submit_group':
+            return submit_group(req)
         if action == 'sync':
             return sync()
         if action == 'cancel':

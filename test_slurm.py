@@ -13,6 +13,7 @@ import uuid
 import scheduler as s
 import slurm_backend as b
 import slurm_remote as r
+import slurm_group as group
 
 
 class SlurmTest(unittest.TestCase):
@@ -227,6 +228,111 @@ class SlurmTest(unittest.TestCase):
             result = r.main(self.request(job))
         self.assertEqual(result['status'], 'cancelled')
         run.assert_not_called()
+
+
+    def group_request(self):
+        jobs = [self.job(host='glockenspiel') for _ in range(2)]
+        for job in jobs:
+            b.prepare(self.cfg, job)
+        return dict(action='submit_group', jobs=jobs, worker_source='worker',
+                    container_source='runtime', group_source='group')
+
+    def test_group_sbatch_is_idempotent_and_members_share_allocation_id(self):
+        req = self.group_request()
+        with patch.object(r, 'run', return_value=subprocess.CompletedProcess([], 0, '1234', '')) as run:
+            first = r.main(req)['jobs']
+            second = r.main(req)['jobs']
+        run.assert_called_once()
+        self.assertEqual([j['slurm_id'] for j in first], ['1234', '1234'])
+        self.assertEqual([j['slurm_id'] for j in second], ['1234', '1234'])
+        self.assertEqual(first[1]['allocation_id'], first[0]['id'])
+
+    def test_group_timeout_never_resubmits_either_member(self):
+        req = self.group_request()
+        with patch.object(r, 'run', side_effect=subprocess.TimeoutExpired('sbatch', 15)) as run:
+            first = r.main(req)['jobs']
+            second = r.main(req)['jobs']
+        run.assert_called_once()
+        self.assertTrue(all(j['status'] == 'unknown' for j in first + second))
+
+    def test_partial_group_journal_cannot_create_duplicate_allocation(self):
+        req = self.group_request()
+        first = req['jobs'][0]
+        path = r.directory(first['id'])
+        path.mkdir()
+        r.save(path / 'group.json', {'members': [j['id'] for j in req['jobs']]})
+        r.save(path / 'job.json', dict(first, status='dispatching'))
+        with patch.object(r, 'run') as run:
+            result = r.main(req)['jobs']
+        run.assert_not_called()
+        self.assertEqual(result[1]['status'], 'unknown')
+
+    def test_cancel_one_group_member_does_not_cancel_sibling_allocation(self):
+        req = self.group_request()
+        with patch.object(r, 'run', return_value=subprocess.CompletedProcess([], 0, '1234', '')):
+            jobs = r.main(req)['jobs']
+        live = {'js-' + jobs[0]['id']: ['1234', '', 'RUNNING', 'glockenspiel', 'None']}
+        for job in jobs:
+            r.save(r.directory(job['id']) / 'runtime.json', dict(status='running'))
+        with patch.object(r, 'listing', return_value=live), patch.object(r, 'checked') as checked:
+            result = r.cancel(jobs[0]['id'])
+        checked.assert_not_called()
+        self.assertTrue((r.directory(jobs[0]['id']) / 'cancel.request').exists())
+        self.assertFalse((r.directory(jobs[1]['id']) / 'cancel.request').exists())
+        self.assertEqual(result['status'], 'cancelling')
+
+    def test_shared_member_maps_to_leaders_squeue_row(self):
+        job = self.job()
+        r.directory(job['id']).mkdir()
+        leader = uuid.uuid4().hex
+        job['allocation_id'] = leader
+        live = {'js-' + leader: ['77', '', 'RUNNING', 'glockenspiel', 'None']}
+        result = r.refresh(job, live)
+        self.assertEqual((result['slurm_id'], result['status']), ('77', 'running'))
+
+    def test_gpu_plan_prefers_separate_devices_and_honors_vram_and_slots(self):
+        req = self.group_request()
+        jobs = req['jobs']
+        for job in jobs:
+            job['_allocated_host'] = 'glockenspiel'
+        def gpu(i, free=10000):
+            return dict(uuid='GPU-'+str(i), excluded=False, idle=True,
+                        available_mib=free, name='GTX 1080 Ti')
+        plan = group.assignments(jobs, [gpu(0), gpu(1), gpu(2)])
+        self.assertEqual(len({g['uuid'] for g in plan.values()}), 2)
+        plan = group.assignments(jobs, [gpu(0)])
+        self.assertEqual(len(plan), 2)
+        with self.assertRaises(RuntimeError):
+            group.assignments(jobs, [gpu(0, 3000)])
+        jobs[0]['probe_settings']['glockenspiel']['max_jobs_per_gpu'] = 1
+        with self.assertRaises(RuntimeError):
+            group.assignments(jobs, [gpu(0)])
+
+    def test_dispatch_pairs_two_jobs_and_third_gets_separate_allocation(self):
+        jobs = [self.job(host='glockenspiel') for _ in range(3)]
+        self.q.add_many(jobs)
+        requests = []
+        def rpc(cfg, req):
+            if req['action'] == 'sync':
+                return {'jobs': []}
+            requests.append(req)
+            if req['action'] == 'submit_group':
+                return {'jobs': [dict(j, slurm_id='1', status='queued') for j in req['jobs']]}
+            return dict(req['job'], slurm_id='2', status='queued')
+        with patch.object(b, 'rpc', side_effect=rpc), contextlib.redirect_stdout(io.StringIO()):
+            b.dispatch(self.cfg, self.q)
+        self.assertEqual([r['action'] for r in requests], ['submit_group', 'submit'])
+        self.assertEqual([j['slurm_id'] for j in self.q.all()], ['1', '1', '2'])
+
+    def test_grouping_excludes_dependencies_and_single_job_opt_out(self):
+        job = self.job()
+        self.assertIsNotNone(b.pair_key(self.cfg, job, set()))
+        self.assertIsNone(b.pair_key(self.cfg, job, {job['id']}))
+        job['depends_on'] = ['parent']
+        self.assertIsNone(b.pair_key(self.cfg, job, set()))
+        job.pop('depends_on')
+        job['slurm']['jobs_per_node'] = 1
+        self.assertIsNone(b.pair_key(self.cfg, job, set()))
 
 
 if __name__ == '__main__':

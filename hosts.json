@@ -5,6 +5,7 @@
     "partition": "GPU",
     "time": "72:00:00",
     "exclusive": true,
+    "jobs_per_node": 2,
     "cpus_per_task": 1
   },
   "container": "v2vsimulator-v2v-dev-1",

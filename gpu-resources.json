@@ -1,0 +1,92 @@
+{
+  "surveyed_at": "2026-12-07T18:33:43.327091+09:00",
+  "slurm": {
+    "version": "23.11.5",
+    "gres_types": null,
+    "select_type_parameters": "CR_SOCKET",
+    "gpu_partition_oversubscribe": "NO",
+    "real_memory_mib": 1
+  },
+  "hosts": [
+    {
+      "host": "glockenspiel",
+      "driver": "580.178.04",
+      "gpus": [
+        {
+          "index": 0,
+          "uuid": "GPU-d19cde10-3370-9819-ca9a-e2142c63cc02",
+          "name": "NVIDIA RTX 5000 Ada Generation",
+          "memory_mib": 32760,
+          "used_mib_at_survey": 0
+        }
+      ]
+    },
+    {
+      "host": "xylophone0",
+      "driver": "580.178.04",
+      "gpus": [
+        {
+          "index": 0,
+          "uuid": "GPU-6787523c-ac79-33b6-1d7e-aebea647f146",
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "memory_mib": 11264,
+          "used_mib_at_survey": 0
+        },
+        {
+          "index": 1,
+          "uuid": "GPU-61af7785-c92c-aa6d-da73-c59e0e38825d",
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "memory_mib": 11264,
+          "used_mib_at_survey": 0
+        },
+        {
+          "index": 2,
+          "uuid": "GPU-dab7305b-d641-0fed-2cb6-fd6ec5b3b17a",
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "memory_mib": 11264,
+          "used_mib_at_survey": 0
+        }
+      ]
+    },
+    {
+      "host": "xylophone1",
+      "driver": "580.173.02",
+      "gpus": [
+        {
+          "index": 0,
+          "uuid": "GPU-f1d712e6-2f30-236f-8140-c1974f73520a",
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "memory_mib": 11264,
+          "used_mib_at_survey": 0
+        },
+        {
+          "index": 1,
+          "uuid": "GPU-5a062f3b-9dd0-3735-aee0-4b5e3735447a",
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "memory_mib": 11264,
+          "used_mib_at_survey": 0
+        },
+        {
+          "index": 2,
+          "uuid": "GPU-0a3dbb7b-2956-6a2d-de22-42d47e5c6acd",
+          "name": "NVIDIA GeForce GTX 1080 Ti",
+          "memory_mib": 11264,
+          "used_mib_at_survey": 0
+        }
+      ]
+    },
+    {
+      "host": "xylophone3",
+      "driver": "615.71.10",
+      "gpus": [
+        {
+          "index": 0,
+          "uuid": "GPU-f2f7b3f7-54cd-f414-476d-875688dc6d3c",
+          "name": "NVIDIA GeForce RTX 5070 Ti",
+          "memory_mib": 16303,
+          "used_mib_at_survey": 8
+        }
+      ]
+    }
+  ]
+}

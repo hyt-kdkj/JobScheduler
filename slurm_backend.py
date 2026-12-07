@@ -10,7 +10,7 @@ import time
 
 from slurm_remote import seconds
 
-OPTIONS = {'partition', 'time', 'exclusive', 'cpus_per_task', 'account', 'qos', 'mem', 'gres'}
+OPTIONS = {'partition', 'time', 'exclusive', 'cpus_per_task', 'account', 'qos', 'mem', 'gres', 'jobs_per_node'}
 
 
 def settings_for_job(cfg, overrides):
@@ -39,6 +39,8 @@ def settings_for_job(cfg, overrides):
         raise ValueError('slurm.mem must be a positive size such as 8192 or 8G')
     if not options['exclusive']:
         raise ValueError('This backend requires exclusive nodes; GPU sharing needs site GRES integration')
+    if type(options.get('jobs_per_node', 1)) is not int or options.get('jobs_per_node', 1) not in (1, 2):
+        raise ValueError('slurm.jobs_per_node must be 1 or 2')
     return options
 
 
@@ -112,6 +114,30 @@ def refresh(cfg, queue):
             s.refresh_status(queue, job['id'])
 
 
+def prepare(cfg, job):
+    import scheduler as s
+    execution = s.job_configuration(cfg, job)
+    job['allowed_hosts'] = [h['ssh'] for h in execution['hosts']]
+    job['probe_settings'] = {h: {k: v for k, v in s.host_request(execution, h).items()
+                                if k not in s.ENVIRONMENT_KEYS} for h in job['allowed_hosts']}
+    if not job['allowed_hosts']:
+        raise ValueError('No configured hosts match the saved execution environment')
+    job['gpu_priorities'] = cfg['priorities']
+
+
+def pair_key(cfg, job, referenced):
+    if (job.get('backend') != 'slurm' or job['status'] != 'queued' or job.get('slurm_id')
+            or job.get('depends_on') or job['id'] in referenced
+            or job.get('slurm', {}).get('jobs_per_node', 1) != 2
+            or job['slurm'].get('mem') or job['slurm'].get('gres')
+            or cfg.get('max_jobs_per_host', 2) < 2):
+        return None
+    hosts = [h for h in cfg['hosts'] if h['ssh'] in job.get('execution', {})]
+    if any(h.get('max_jobs_per_host', 2) < 2 for h in hosts):
+        return None
+    return json.dumps([job['slurm'], job.get('requested_host'), job.get('execution')], sort_keys=True)
+
+
 def dispatch(cfg, queue):
     import scheduler as s
     with (queue.directory / 'dispatch.lock').open('a') as lock:
@@ -120,7 +146,11 @@ def dispatch(cfg, queue):
         while True:
             changed = False
             by_id = {j['id']: j for j in queue.all()}
+            referenced = {d for j in by_id.values() for d in j.get('depends_on', [])}
+            handled = set()
             for job in by_id.values():
+                if job['id'] in handled:
+                    continue
                 if job.get('backend') != 'slurm' or job['status'] != 'queued' or job.get('slurm_id'):
                     continue
                 deps = [by_id.get(i) for i in job.get('depends_on', [])]
@@ -132,13 +162,35 @@ def dispatch(cfg, queue):
                 if any(d['status'] != 'succeeded' and not d.get('slurm_id') for d in deps):
                     continue
                 dependencies = [d['slurm_id'] for d in deps if d['status'] != 'succeeded']
-                execution = s.job_configuration(cfg, job)
-                job['allowed_hosts'] = [h['ssh'] for h in execution['hosts']]
-                job['probe_settings'] = {h: {k: v for k, v in s.host_request(execution, h).items()
-                                            if k not in s.ENVIRONMENT_KEYS} for h in job['allowed_hosts']}
-                if not job['allowed_hosts']:
-                    raise ValueError('No configured hosts match the saved execution environment')
-                job['gpu_priorities'] = cfg['priorities']
+                if any(d.get('allocation_members') and d['status'] != 'succeeded' for d in deps):
+                    raise ValueError('Wait for the shared-allocation dependency to finish before submitting dependent jobs')
+                key = pair_key(cfg, job, referenced)
+                partner = next((other for other in by_id.values() if key is not None
+                                and other['id'] != job['id'] and other['id'] not in handled
+                                and pair_key(cfg, other, referenced) == key), None)
+                if partner:
+                    jobs = [job, partner]
+                    for item in jobs:
+                        prepare(cfg, item)
+                        item['status'] = 'dispatching'
+                        handled.add(item['id'])
+                    queue.put_many(jobs)
+                    try:
+                        results = rpc(cfg, dict(action='submit_group', jobs=jobs,
+                            worker_source=(s.HERE / 'slurm_remote.py').read_text(),
+                            group_source=(s.HERE / 'slurm_group.py').read_text(),
+                            container_source=(s.HERE / 'remote.py').read_text()))['jobs']
+                    except RuntimeError as exc:
+                        for item in jobs:
+                            item['connection_error'] = str(exc)
+                        queue.put_many(jobs)
+                        raise
+                    queue.put_many(results)
+                    for result in results:
+                        print(f'{result["id"][:8]} {result["status"]} Slurm {result.get("slurm_id", "-")} (shared allocation)', flush=True)
+                    changed = True
+                    continue
+                prepare(cfg, job)
                 # Persist before the RPC; retrying this SAME id is idempotent.
                 job['status'] = 'dispatching'
                 queue.put(job)
@@ -236,7 +288,17 @@ def main(args, cfg, queue):
     elif args.action == 'gpus':
         print(rpc(cfg, {'action': 'nodes', 'partition': cfg['slurm']['partition'],
                         'hosts': [h['ssh'] for h in cfg['hosts']]})['text'])
-        print('Slurm node inventory; GPU probing runs only inside an allocation.')
+        from gpu_inventory import inventory
+        for host, data in inventory(cfg).items():
+            print(host + ': ' + ('UNAVAILABLE: ' + data['error'] if 'error' in data
+                                  else 'driver ' + data['driver']))
+            for gpu in data.get('gpus', []):
+                print(f'  GPU {gpu["index"]} {gpu["name"]}: '
+                      f'{gpu["total_mib"] - gpu["used_mib"]}/{gpu["total_mib"]} MiB free, '
+                      f'{gpu["utilization"]}% utilization' + (' EXCLUDED' if gpu['excluded'] else ''))
+            if data.get('processes'):
+                print('  compute processes: ' + str(len(data['processes'])))
+        print('Read-only physical GPU inventory; allocation and VRAM checks also run before each job.')
     elif args.action == 'logs':
         if args.lines < 1 or (args.running and args.id) or (not args.running and not args.id):
             raise ValueError('Specify a job ID or --running, and positive --lines')
