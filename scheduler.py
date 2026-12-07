@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A small SSH/tmux/Docker GPU job queue. Requires Python 3.9+ and OpenSSH."""
+"""GPU job queue with Slurm submission and legacy history. Requires Python 3.9+ and OpenSSH."""
 import argparse
 import base64
 import copy
@@ -114,6 +114,11 @@ def remote(host, request):
 
 def configuration(path):
     cfg = json.loads(path.read_text())
+    if cfg.get('backend', 'direct') not in ('direct', 'slurm'):
+        raise ValueError('backend must be direct or slurm')
+    if cfg.get('backend') == 'slurm':
+        from slurm_backend import validate
+        validate(cfg)
     validate_gateway(cfg.get('ssh_gateway'))
     names = [h['ssh'] for h in cfg['hosts']]
     if not names or len(names) != len(set(names)):
@@ -490,6 +495,8 @@ def dispatch(cfg, queue):
 
 
 def dispatch_once(cfg, queue):
+    if cfg.get('backend') == 'slurm':
+        raise RuntimeError('Direct dispatch is disabled; use the Slurm backend')
     with (queue.directory / 'dispatch.lock').open('a') as lock:
         # Serialize local submissions; no process stays resident.
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -579,19 +586,22 @@ def show_jobs(jobs, include_cancelled=True):
                   key=lambda j: (order.get(j['status'], 2), j['created'], j['id']))
     project_width = max([16] + [len(j.get('project', '-')) for j in jobs])
     print(f'{"ID":8} {"STATE":12} {"HOST":13} {"GPU":3} {"EXIT":4} '
-          f'{"ELAPSED":10} {"SYNC":9} {"AGENTS":24} {"PROJECT":{project_width}} NAME / COMMAND')
+          f'{"ELAPSED":10} {"SYNC":9} {"SLURM":8} {"AGENTS":24} {"PROJECT":{project_width}} NAME / COMMAND')
     for j in jobs:
         print(f'{j["id"][:8]} {j["status"]:12} {(j.get("host") or "-"):13} '
               f'{str(j.get("gpu_index", "-")):3} '
               f'{str(j.get("exit_code", "-")):4} '
               f'{elapsed(j, now):10} '
               f'{j.get("result_sync", {}).get("status", "-"):9} '
+              f'{j.get("slurm_id", "-"):8} '
               f'{job_agents(j):24} '
               f'{j.get("project", "-"):{project_width}} '
               f'{j.get("name") or j["command"]}')
         if j['status'] == 'queued' and j.get('depends_on'):
             labels = j.get('depends_on_names') or [d[:8] for d in j['depends_on']]
             print('  depends_on: ' + ', '.join(labels))
+        if j.get('pending_reason') and j['status'] == 'queued':
+            print('  Slurm pending: ' + j['pending_reason'])
         for key in ('error', 'connection_error', 'cleanup_error', 'template_cleanup_error'):
             if j.get(key):
                 print(f'  {key}: {j[key]}')
@@ -608,7 +618,7 @@ def status_jobs(jobs, include_all=False, now=None):
 
 
 def new_job(cfg, spec):
-    allowed = {'command', 'name', 'host', 'min_free_gb', 'project', 'depends_on', 'depends_on_names'}
+    allowed = {'command', 'name', 'host', 'min_free_gb', 'project', 'depends_on', 'depends_on_names', 'slurm'}
     if set(spec) - allowed:
         raise ValueError('Unknown job fields: ' + ', '.join(sorted(set(spec) - allowed)))
     command = spec.get('command')
@@ -649,6 +659,11 @@ def new_job(cfg, spec):
         job['depends_on'] = list(depends_on)
         if depends_on_names:
             job['depends_on_names'] = list(depends_on_names)
+    if cfg.get('backend') == 'slurm':
+        from slurm_backend import settings_for_job
+        job.update(backend='slurm', slurm=settings_for_job(cfg, spec.get('slurm', {})))
+    elif 'slurm' in spec:
+        raise ValueError('slurm job settings require backend=slurm')
     return job
 
 
@@ -904,6 +919,9 @@ def main():
     cfg = configuration(args.config)
     configure_ssh(cfg, args.state_dir)
     queue = Queue(args.state_dir)
+    if cfg.get('backend') == 'slurm':
+        from slurm_backend import main as slurm_main
+        return slurm_main(args, cfg, queue)
     if args.action == 'submit':
         dep_ids, dep_names = [], []
         if args.depends_on:

@@ -1,4 +1,12 @@
 {
+  "backend": "slurm",
+  "slurm": {
+    "submit_host": "hpcgate",
+    "partition": "GPU",
+    "time": "72:00:00",
+    "exclusive": true,
+    "cpus_per_task": 1
+  },
   "container": "v2vsimulator-v2v-dev-1",
   "workdir": "/workspace/V2VSimulator/Simulator",
   "default_project": "V2VSimulator",
@@ -52,6 +60,9 @@
     },
     {
       "ssh": "xylophone1"
+    },
+    {
+      "ssh": "xylophone3"
     }
   ]
 }

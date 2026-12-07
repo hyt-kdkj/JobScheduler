@@ -22,6 +22,7 @@ import scheduler as s
 
 def fixture_configuration():
     cfg = s.configuration(s.HERE / 'hosts.json')
+    cfg['backend'] = 'direct'  # Keep legacy lifecycle regression coverage isolated.
     cfg.pop('ssh_gateway', None)  # Transport tests enable an isolated gateway explicitly.
     # Tests exercise a second worktree independently of enabled user projects.
     cfg['projects'].setdefault('V2VSimulator-division', dict(
@@ -407,6 +408,7 @@ class SchedulingTest(unittest.TestCase):
     def test_status_shows_cached_jobs_when_shared_queue_is_unavailable(self):
         job = self.job()
         with patch.object(sys, 'argv', ['scheduler.py', '--state-dir', self.temp.name, 'status']), \
+             patch.object(s, 'configuration', return_value=self.cfg), \
              patch.object(s, 'refresh_shared', side_effect=RuntimeError('offline')), \
              patch.object(s, 'remote') as remote, \
              contextlib.redirect_stdout(io.StringIO()) as output, \

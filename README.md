@@ -1,5 +1,90 @@
 # JobScheduler
 
+既存のバッチ JSON を展開し、SSH の踏み台 `hpcgate` から **Slurm の `sbatch` 経由**でジョブを投入します。計算ホストへ SSH で直接ジョブを起動する処理と、cron による定期投入は停止しました。Slurm が待機・実行枠・依存関係を管理するため、投入後にこの PC を起動し続ける必要はありません。
+
+## 使い方
+
+```bash
+# 内容確認のみ。SSH 接続・ジョブ登録なし
+python3 scheduler.py submit-batch jobs/V2VSimulator/iuc_mix/train.json --dry-run
+
+# 既存 JSON を Slurm に投入
+python3 scheduler.py submit-batch jobs/V2VSimulator/iuc_mix/train.json
+
+# 状態確認。SLURM 列は Slurm ジョブ ID
+python3 scheduler.py status
+python3 scheduler.py status --all
+python3 scheduler.py info JOB_ID
+
+# ログ保存・キャンセル。JOB_ID は既存の先頭8桁でも可
+python3 scheduler.py logs JOB_ID --lines 1000
+python3 scheduler.py logs --running --lines 1000
+python3 scheduler.py cancel JOB_ID
+python3 scheduler.py cancel --batch BATCH_ID
+python3 scheduler.py cancel --all
+
+# ローカル登録だけ行ったジョブを、後から Slurm に送る
+python3 scheduler.py submit-batch jobs/V2VSimulator/iuc_mix/train.json --queue-only
+python3 scheduler.py dispatch
+
+# 計算を起動せず、Slurm のノード状態を確認
+python3 scheduler.py gpus
+```
+
+`--queue-only` のジョブは `dispatch` までローカルに留まります。`sbatch` 登録後の待機ジョブは Slurm が自動起動します。同じ JSON の再投入は別ジョブを追加します。状態確認やログ取得から新しい計算を起動することはありません。既存の `matrix`、`parameters`、`--project`、`--host`、`depends_on` を使えます。
+
+## 現在の割り当て方式
+
+- 投入先は `hpcgate`、パーティションは `GPU`、実行時間の上限は72時間です。
+- 計算対象は **glockenspiel・xylophone0・xylophone1・xylophone3**。それ以外のノードには投入しません。ノード選択は Slurm が行うため、従来の GPU 性能順でホストを選ぶ方式とは異なります。
+- 現環境は GPU GRES が未登録なので、**1ジョブにつき1ノードを占有**します。従来の各ホスト2ジョブという設定は Slurm 実行には適用しません。最大4ノードで同時4ジョブですが、他ユーザーの割り当てやノード状態によって減ります。
+- `--host xylophone3` などで実行ホストを限定できます。GPU は割り当てノード内で確認し、P100除外・VRAM要件・外部計算の有無を確認して選びます。GPU が使用できない場合はジョブを失敗にし、他ノードへ直接起動することはありません。
+- xylophone3 の RTX 5070 Ti は TensorFlow の GPU 認識まで確認済みです。現行 TensorFlow は compute capability 12.0 向けの事前コンパイル済み CUDA カーネルを含まず、初回に PTX からのコンパイルで30分以上かかる可能性があるという警告が出ます。学習全体の動作確認は別途必要です。
+- Slurm のメモリ設定は一部ノードで `RealMemory=1` のため、既定ではメモリ要求を付けません。管理者による修正後、必要に応じて `slurm.mem` を設定してください。
+
+`hosts.json` の `slurm` が共通設定です。バッチの `defaults.slurm` または各ジョブの `slurm` で上書きできます。
+
+```json
+{
+  "defaults": {
+    "project": "V2VSimulator",
+    "slurm": {"time": "12:00:00", "cpus_per_task": 1}
+  },
+  "jobs": [
+    {"name": "example", "command": "python3 train_propose.py --scenario highway --method 0 --step 20"}
+  ]
+}
+```
+
+設定可能な項目は `partition`、`time`、`exclusive`、`cpus_per_task`、`account`、`qos`、`mem`、`gres` です。現実装では `exclusive=true` が必須です。時間は `HH:MM:SS` または `D-HH:MM:SS`、60秒超〜72時間までです。終了時の片付けのため、時間上限の60秒前に停止処理を始めます。現在のクラスタで `gres=gpu:1` を指定すると Slurm に拒否されます。
+
+依存関係は Slurm の `afterok` に変換し、親の終了を待たずに子も登録します。依存先の失敗・キャンセル時は子もキャンセル対象になります。`sacct` が無効な環境でも、共有 HOME に結果とログを保存します。Slurm から既に記録が消え、終了結果も保存されていなければ `unknown` と表示します。
+
+## コンテナと終了処理
+
+Slurm の割り当て後に、ノード上でテンプレートから専用コンテナを準備します。従来の Docker 環境・ドライバ互換ライブラリ・SAN マウントを引き継ぎます。tmux は作成しません。テンプレートは準備後に不要なら停止し、ジョブ専用コンテナは正常終了・異常終了・キャンセル時に所有ラベルを確認して削除します。
+
+Docker はデーモン経由のため、`sbatch` で起動するだけでは Slurm の cgroup に自動所属しません。本実装ではノード占有、CPU affinity の反映、終了シグナルでの削除、およびコンテナ内の時間制限を使います。ホスト障害・強制 SIGKILL 直後の削除までは保証できず、コンテナ内の時間制限が残存計算を止める補助になります。厳密な資源管理が必要な場合は、管理者と Docker／Slurm の連携方式を決める必要があります。
+
+ソース・モデル・出力は従来どおり各ホストから見える SAN 上に置いてください。マウント外のコンテナ内だけに保存した出力は削除時に失われます。
+
+## 履歴と通信障害
+
+既存の SQLite 履歴は保持します。旧方式の未完了ジョブが残っている場合も、自動で Slurm に再投入しません。旧ジョブの状態・ログ参照とキャンセルは引き続き可能です。今回の切り替え時点ではローカルキューに旧方式の未完了ジョブはありませんでした。
+
+Slurm のジョブ定義・実行スクリプト・結果・ログは SSH 先の `~/.local/state/job-scheduler/slurm/<JOB_ID>/` に保存します。別 PC からも同じ共有履歴を取得できます。`info` で Slurm ID と保存した実行設定を確認できます。
+
+投入前に一意な ID を共有側に記録し、SSH 応答の喪失時も同じ ID は重複投入しません。`sbatch` の結果が不明な場合は `unknown` とし、自動再投入を止めます。Slurm に残っている名前 `js-<JOB_ID>` から ID を回収します。`unknown` が消えない場合は、コンテナと Slurm の実行有無を調べてから再投入してください。
+
+踏み台の認証済み SSH 接続の再利用と接続失敗時の待機処理は維持しています。通常の投入・状態確認は hpcgate のみを使い、各計算サーバーへの接続集中を避けます。結果の自動 rsync は無効です。
+
+テスト：`python3 -m unittest test_slurm test_scheduler test_ssh_gateway test_stop_containers -q`
+
+<details>
+<summary>旧 SSH／tmux 方式の資料（現在の設定には適用しません）</summary>
+
+# JobScheduler
+
 ローカル PC から SSH 先の GPU に学習ジョブを投入します。性能の高い GPU を優先し、**各サーバー合計で最大2ジョブ、1 GPU 最大2ジョブ**まで実行します。計算サーバーへの SSH は投入・確認時だけ接続します。踏み台への認証済み接続は短時間再利用します。
 
 ## 普段の使い方
@@ -260,3 +345,5 @@ tmux -L job-scheduler attach -t jobs
 結果は SAN 上に保存し、自動 rsync は無効です。マウント外にだけ保存したファイルはコンテナ削除時に消えます。ログと実行履歴は残ります。
 
 開発用テスト：`python3 -m unittest -v test_scheduler.py`（隔離した tmux と偽 Docker を使用）。
+
+</details>
