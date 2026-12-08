@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import tempfile
 import unittest
@@ -49,12 +50,23 @@ class SlurmTest(unittest.TestCase):
             s.dispatch_once(self.cfg, self.q)
         remote.assert_not_called()
 
+    def test_jobs_per_node_accepts_integers_from_one_to_four(self):
+        self.assertEqual(self.job()['slurm']['jobs_per_node'], 4)
+        for size in range(1, 5):
+            with self.subTest(size=size):
+                self.assertEqual(self.job(slurm={'jobs_per_node': size})['slurm']['jobs_per_node'], size)
+
+    def test_jobs_per_node_rejects_out_of_range_and_noninteger_values(self):
+        for size in (0, 5, True, 4.0, '4'):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, r'jobs_per_node.*1 to 4'):
+                self.job(slurm={'jobs_per_node': size})
+
     def test_request_targets_only_configured_nodes_and_uses_slurm_dependencies(self):
         job = self.job()
         self.request(job)
         with patch.object(r, 'checked', return_value='glockenspiel\nxylophone0\nxylophone1\nmarimba\nxylophone3'):
             args = r.batch_command(job, Path('/shared/job'), ['123', '456'])
-        self.assertIn('--exclude=marimba', args)
+        self.assertIn('--exclude=marimba,xylophone3', args)
         self.assertIn('--exclusive', args)
         self.assertIn('--dependency=afterok:123:456', args)
         self.assertIn('--kill-on-invalid-dep=yes', args)
@@ -216,8 +228,12 @@ class SlurmTest(unittest.TestCase):
             r.worker(job['id'])
         runtime.run.assert_called_once_with(['docker', 'stop', '--time', '10', job['execution'][host]['container']])
 
-    def test_new_jobs_include_xylophone3_execution_configuration(self):
-        self.assertIn('xylophone3', self.job()['execution'])
+    def test_new_jobs_exclude_xylophone3_and_unsupported_gpu_models(self):
+        job = self.job()
+        b.prepare(self.cfg, job)
+        self.assertNotIn('xylophone3', job['allowed_hosts'])
+        for settings in job['probe_settings'].values():
+            self.assertEqual(settings['excluded_gpu_names'], ['P100', 'RTX 5070 Ti'])
 
 
     def test_cancel_before_delayed_submit_prevents_launch_on_another_connection(self):
@@ -230,8 +246,9 @@ class SlurmTest(unittest.TestCase):
         run.assert_not_called()
 
 
-    def group_request(self):
-        jobs = [self.job(host='glockenspiel') for _ in range(2)]
+    def group_request(self, size=2):
+        jobs = [self.job(host='glockenspiel', slurm={'jobs_per_node': size, 'cpus_per_task': 2})
+                for _ in range(size)]
         for job in jobs:
             b.prepare(self.cfg, job)
         return dict(action='submit_group', jobs=jobs, worker_source='worker',
@@ -246,6 +263,19 @@ class SlurmTest(unittest.TestCase):
         self.assertEqual([j['slurm_id'] for j in first], ['1234', '1234'])
         self.assertEqual([j['slurm_id'] for j in second], ['1234', '1234'])
         self.assertEqual(first[1]['allocation_id'], first[0]['id'])
+
+    def test_four_jobs_share_one_slurm_id_and_request_all_cpus(self):
+        req = self.group_request(4)
+        with patch.object(r, 'run', return_value=subprocess.CompletedProcess([], 0, '1234', '')) as run:
+            results = r.main(req)['jobs']
+        run.assert_called_once()
+        self.assertIn('--cpus-per-task=8', run.call_args.args[0])
+        ids = [job['id'] for job in results]
+        self.assertEqual(len(ids), 4)
+        for job in results:
+            self.assertEqual(job['slurm_id'], '1234')
+            self.assertEqual(job['allocation_id'], ids[0])
+            self.assertEqual(job['allocation_members'], ids)
 
     def test_group_timeout_never_resubmits_either_member(self):
         req = self.group_request()
@@ -268,7 +298,7 @@ class SlurmTest(unittest.TestCase):
         self.assertEqual(result[1]['status'], 'unknown')
 
     def test_cancel_one_group_member_does_not_cancel_sibling_allocation(self):
-        req = self.group_request()
+        req = self.group_request(4)
         with patch.object(r, 'run', return_value=subprocess.CompletedProcess([], 0, '1234', '')):
             jobs = r.main(req)['jobs']
         live = {'js-' + jobs[0]['id']: ['1234', '', 'RUNNING', 'glockenspiel', 'None']}
@@ -278,7 +308,8 @@ class SlurmTest(unittest.TestCase):
             result = r.cancel(jobs[0]['id'])
         checked.assert_not_called()
         self.assertTrue((r.directory(jobs[0]['id']) / 'cancel.request').exists())
-        self.assertFalse((r.directory(jobs[1]['id']) / 'cancel.request').exists())
+        for job in jobs[1:]:
+            self.assertFalse((r.directory(job['id']) / 'cancel.request').exists())
         self.assertEqual(result['status'], 'cancelling')
 
     def test_shared_member_maps_to_leaders_squeue_row(self):
@@ -290,49 +321,152 @@ class SlurmTest(unittest.TestCase):
         result = r.refresh(job, live)
         self.assertEqual((result['slurm_id'], result['status']), ('77', 'running'))
 
-    def test_gpu_plan_prefers_separate_devices_and_honors_vram_and_slots(self):
-        req = self.group_request()
-        jobs = req['jobs']
+    def gpu(self, index, free=10000, **overrides):
+        return dict(dict(uuid=f'GPU-{index}', excluded=False, idle=True,
+                         available_mib=free, name='GTX 1080 Ti'), **overrides)
+
+    def test_gpu_plan_spreads_four_jobs_across_idle_eligible_devices(self):
+        jobs = self.group_request(4)['jobs']
         for job in jobs:
             job['_allocated_host'] = 'glockenspiel'
-        def gpu(i, free=10000):
-            return dict(uuid='GPU-'+str(i), excluded=False, idle=True,
-                        available_mib=free, name='GTX 1080 Ti')
-        plan = group.assignments(jobs, [gpu(0), gpu(1), gpu(2)])
-        self.assertEqual(len({g['uuid'] for g in plan.values()}), 2)
-        plan = group.assignments(jobs, [gpu(0)])
-        self.assertEqual(len(plan), 2)
-        with self.assertRaises(RuntimeError):
-            group.assignments(jobs, [gpu(0, 3000)])
-        jobs[0]['probe_settings']['glockenspiel']['max_jobs_per_gpu'] = 1
-        with self.assertRaises(RuntimeError):
-            group.assignments(jobs, [gpu(0)])
+        devices = [self.gpu(i) for i in range(3)]
+        plan = group.assignments(jobs, devices + [self.gpu(3, excluded=True), self.gpu(4, idle=False)])
+        self.assertCountEqual([gpu['uuid'] for gpu in plan.values()], ['GPU-0', 'GPU-1', 'GPU-2', 'GPU-0'])
 
-    def test_dispatch_pairs_two_jobs_and_third_gets_separate_allocation(self):
-        jobs = [self.job(host='glockenspiel') for _ in range(3)]
+    def test_gpu_plan_shares_one_gpu_within_slots_and_vram_after_headroom(self):
+        jobs = self.group_request(4)['jobs']
+        for job in jobs:
+            job['_allocated_host'] = 'glockenspiel'
+        settings = jobs[0]['probe_settings']['glockenspiel']
+        budget = 9216 - settings['gpu_memory_headroom_mib']
+        gpu = self.gpu(0, budget)
+        self.assertEqual(group.assignments(jobs, [gpu]), {job['id']: gpu for job in jobs})
+        with self.assertRaisesRegex(RuntimeError, 'slots/VRAM'):
+            group.assignments(jobs, [self.gpu(0, budget - 1)])
+        settings['max_jobs_per_gpu'] = 3
+        with self.assertRaisesRegex(RuntimeError, 'slots/VRAM'):
+            group.assignments(jobs, [gpu])
+
+    def test_gpu_plan_retries_placement_when_spreading_would_exhaust_vram(self):
+        jobs = self.group_request(4)['jobs']
+        for job, memory in zip(jobs, (6000, 5000, 3000, 3000)):
+            job.update(_allocated_host='glockenspiel', min_free_mib=memory)
+        plan = group.assignments(jobs, [self.gpu(0, 11000), self.gpu(1, 6000)])
+        self.assertEqual([plan[job['id']]['uuid'] for job in jobs], ['GPU-0', 'GPU-0', 'GPU-1', 'GPU-1'])
+
+    def test_coordinator_preserves_each_worker_result_and_cleans_all_members(self):
+        host = 'glockenspiel'
+        for size in (2, 3, 4):
+            with self.subTest(size=size):
+                jobs = self.group_request(size)['jobs']
+                ids = [job['id'] for job in jobs]
+                for job in jobs:
+                    path = r.directory(job['id'])
+                    path.mkdir()
+                    r.save(path / 'job.json', job)
+                r.save(r.directory(ids[0]) / 'group.json', {'members': ids})
+                outcomes = [('failed', 124), ('cancelled', None), ('failed', 7), ('succeeded', 0)]
+                workers = {job_id: Mock() for job_id in ids}
+                for worker in workers.values():
+                    worker.poll.return_value = None
+                runtime = Mock()
+                runtime.root_dir.return_value = self.path / 'host'
+                runtime.template_running.return_value = True
+                runtime.probe.return_value = {'gpus': [self.gpu(0)]}
+
+                def start_worker(command, **kwargs):
+                    job_id = command[-1]
+                    if job_id == ids[1]:
+                        (r.directory(job_id) / 'cancel.request').touch()
+                    return workers[job_id]
+
+                def finish_workers(_seconds):
+                    for job_id, (status, code) in zip(ids, outcomes):
+                        r.save(r.directory(job_id) / 'runtime.json', dict(status=status, exit_code=code))
+                        workers[job_id].poll.return_value = code if code is not None else -signal.SIGTERM
+
+                with patch.dict(os.environ, {'SLURM_JOB_ID': '123', 'SLURM_JOB_NODELIST': host}), \
+                     patch.object(group.socket, 'gethostname', return_value=host), \
+                     patch.object(group.importlib.util, 'spec_from_file_location'), \
+                     patch.object(group.importlib.util, 'module_from_spec', return_value=runtime), \
+                     patch.object(group.signal, 'signal'), \
+                     patch.object(group.os, 'sched_getaffinity', return_value=set(range(size * 2))), \
+                     patch.object(group.subprocess, 'Popen', side_effect=start_worker), \
+                     patch.object(group.time, 'sleep', side_effect=finish_workers), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(group.main(ids[0]), 1)
+
+                workers[ids[1]].send_signal.assert_called_once_with(signal.SIGTERM)
+                for job_id in [ids[0], *ids[2:]]:
+                    workers[job_id].send_signal.assert_not_called()
+                self.assertCountEqual([c.args[0]['id'] for c in runtime.remove_container.call_args_list], ids)
+                runtime.stop_idle_template.assert_called_once()
+                for index, job_id in enumerate(ids):
+                    workers[job_id].wait.assert_called_once()
+                    path = r.directory(job_id)
+                    result = json.loads((path / 'runtime.json').read_text())
+                    self.assertEqual((result['status'], result['exit_code']), outcomes[index])
+                    assignment = json.loads((path / 'assignment.json').read_text())
+                    self.assertEqual(assignment['cpus'], [index, index + size])
+
+    def test_dispatch_groups_three_and_four_jobs_and_submits_leftover_alone(self):
+        jobs = [self.job(host='glockenspiel', slurm={'jobs_per_node': size}) for size in
+                (3, 4, 3, 4, 4, 3, 4, 4)]
         self.q.add_many(jobs)
         requests = []
         def rpc(cfg, req):
             if req['action'] == 'sync':
                 return {'jobs': []}
             requests.append(req)
+            slurm_id = str(len(requests))
             if req['action'] == 'submit_group':
-                return {'jobs': [dict(j, slurm_id='1', status='queued') for j in req['jobs']]}
-            return dict(req['job'], slurm_id='2', status='queued')
+                return {'jobs': [dict(j, slurm_id=slurm_id, status='queued') for j in req['jobs']]}
+            return dict(req['job'], slurm_id=slurm_id, status='queued')
         with patch.object(b, 'rpc', side_effect=rpc), contextlib.redirect_stdout(io.StringIO()):
             b.dispatch(self.cfg, self.q)
-        self.assertEqual([r['action'] for r in requests], ['submit_group', 'submit'])
-        self.assertEqual([j['slurm_id'] for j in self.q.all()], ['1', '1', '2'])
+        self.assertEqual([req['action'] for req in requests], ['submit_group', 'submit_group', 'submit'])
+        self.assertEqual([len(req['jobs']) for req in requests[:2]], [3, 4])
+        self.assertEqual([j['slurm_id'] for j in self.q.all()], ['1', '2', '1', '2', '2', '1', '2', '3'])
+
+    def test_dispatch_preserves_existing_allocation_and_saved_pair_limit(self):
+        existing = self.group_request()['jobs']
+        ids = [job['id'] for job in existing]
+        for job, status in zip(existing, ('running', 'queued')):
+            job.update(status=status, slurm_id='123', allocation_id=ids[0], allocation_members=ids)
+        waiting = [self.job(slurm={'jobs_per_node': 2}) for _ in range(2)]
+        self.q.add_many(existing + waiting)
+
+        def rpc(_cfg, request):
+            if request['action'] == 'sync':
+                return {'jobs': existing}
+            self.assertEqual(request['action'], 'submit_group')
+            self.assertEqual([job['id'] for job in request['jobs']], [job['id'] for job in waiting])
+            return {'jobs': [dict(job, slurm_id='456', status='queued') for job in request['jobs']]}
+
+        with patch.object(b, 'rpc', side_effect=rpc) as call, contextlib.redirect_stdout(io.StringIO()):
+            b.dispatch(self.cfg, self.q)
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual([self.q.get(job['id']) for job in existing], existing)
 
     def test_grouping_excludes_dependencies_and_single_job_opt_out(self):
         job = self.job()
-        self.assertIsNotNone(b.pair_key(self.cfg, job, set()))
-        self.assertIsNone(b.pair_key(self.cfg, job, {job['id']}))
-        job['depends_on'] = ['parent']
-        self.assertIsNone(b.pair_key(self.cfg, job, set()))
-        job.pop('depends_on')
-        job['slurm']['jobs_per_node'] = 1
-        self.assertIsNone(b.pair_key(self.cfg, job, set()))
+        self.assertIsNotNone(b.group_key(self.cfg, job, set()))
+        self.assertIsNone(b.group_key(self.cfg, job, {job['id']}))
+        self.assertIsNone(b.group_key(self.cfg, self.job(depends_on=['parent']), set()))
+        for settings in ({'jobs_per_node': 1}, {'mem': '8G'}, {'gres': 'gpu:1'}):
+            with self.subTest(settings=settings):
+                self.assertIsNone(b.group_key(self.cfg, self.job(slurm=settings), set()))
+
+    def test_grouping_requires_matching_project_and_hosts_and_enough_host_slots(self):
+        job = self.job()
+        key = b.group_key(self.cfg, job, set())
+        self.assertNotEqual(key, b.group_key(self.cfg, dict(job, project='other'), set()))
+        execution = {host: job['execution'][host] for host in ['glockenspiel', 'xylophone0']}
+        self.assertNotEqual(key, b.group_key(self.cfg, dict(job, execution=execution), set()))
+        self.assertIsNone(b.group_key(dict(self.cfg, max_jobs_per_host=3), job, set()))
+        self.cfg['hosts'][-1]['max_jobs_per_host'] = 3
+        self.assertIsNone(b.group_key(self.cfg, job, set()))
+        self.assertIsNotNone(b.group_key(self.cfg, self.job(host='glockenspiel'), set()))
 
 
 if __name__ == '__main__':
