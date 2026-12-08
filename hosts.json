@@ -5,7 +5,7 @@
     "partition": "GPU",
     "time": "72:00:00",
     "exclusive": true,
-    "jobs_per_node": 2,
+    "jobs_per_node": 4,
     "cpus_per_task": 1
   },
   "container": "v2vsimulator-v2v-dev-1",
@@ -30,8 +30,8 @@
   },
   "idle_max_used_mib": 512,
   "idle_max_utilization": 10,
-  "max_jobs_per_gpu": 2,
-  "max_jobs_per_host": 2,
+  "max_jobs_per_gpu": 4,
+  "max_jobs_per_host": 4,
   "max_ssh_connections": 1,
   "ssh_gateway": {
     "host": "hpcgate",

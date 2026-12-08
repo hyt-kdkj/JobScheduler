@@ -1,6 +1,7 @@
 """Client integration for Slurm. Compute hosts are never used for new launches."""
 import base64
 import fcntl
+from itertools import islice
 import json
 import re
 import shlex
@@ -8,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from slurm_remote import seconds
+from slurm_remote import MAX_JOBS_PER_NODE, seconds
 
 OPTIONS = {'partition', 'time', 'exclusive', 'cpus_per_task', 'account', 'qos', 'mem', 'gres', 'jobs_per_node'}
 
@@ -39,8 +40,9 @@ def settings_for_job(cfg, overrides):
         raise ValueError('slurm.mem must be a positive size such as 8192 or 8G')
     if not options['exclusive']:
         raise ValueError('This backend requires exclusive nodes; GPU sharing needs site GRES integration')
-    if type(options.get('jobs_per_node', 1)) is not int or options.get('jobs_per_node', 1) not in (1, 2):
-        raise ValueError('slurm.jobs_per_node must be 1 or 2')
+    jobs_per_node = options.get('jobs_per_node', 1)
+    if type(jobs_per_node) is not int or not 1 <= jobs_per_node <= MAX_JOBS_PER_NODE:
+        raise ValueError(f'slurm.jobs_per_node must be an integer from 1 to {MAX_JOBS_PER_NODE}')
     return options
 
 
@@ -120,22 +122,32 @@ def prepare(cfg, job):
     job['allowed_hosts'] = [h['ssh'] for h in execution['hosts']]
     job['probe_settings'] = {h: {k: v for k, v in s.host_request(execution, h).items()
                                 if k not in s.ENVIRONMENT_KEYS} for h in job['allowed_hosts']}
-    if not job['allowed_hosts']:
+    if not job['allowed_hosts'] or (job.get('requested_host') and
+                                    job['requested_host'] not in job['allowed_hosts']):
         raise ValueError('No configured hosts match the saved execution environment')
     job['gpu_priorities'] = cfg['priorities']
 
 
-def pair_key(cfg, job, referenced):
+def group_key(cfg, job, referenced):
+    import scheduler as s
+    options = job.get('slurm', {})
+    size = options.get('jobs_per_node', 1)
     if (job.get('backend') != 'slurm' or job['status'] != 'queued' or job.get('slurm_id')
             or job.get('depends_on') or job['id'] in referenced
-            or job.get('slurm', {}).get('jobs_per_node', 1) != 2
-            or job['slurm'].get('mem') or job['slurm'].get('gres')
-            or cfg.get('max_jobs_per_host', 2) < 2):
+            or size == 1 or 'mem' in options or 'gres' in options):
         return None
-    hosts = [h for h in cfg['hosts'] if h['ssh'] in job.get('execution', {})]
-    if any(h.get('max_jobs_per_host', 2) < 2 for h in hosts):
+    requested = job.get('requested_host')
+    hosts = [host for host in s.job_configuration(cfg, job)['hosts']
+             if not requested or host['ssh'] == requested]
+    host_limit = cfg.get('max_jobs_per_host')
+    if not hosts or (host_limit is not None and host_limit < size):
         return None
-    return json.dumps([job['slurm'], job.get('requested_host'), job.get('execution')], sort_keys=True)
+    for host in hosts:
+        limit = host.get('max_jobs_per_host', host_limit)
+        if limit is not None and limit < size:
+            return None
+    return json.dumps([options, job.get('project'), requested, sorted(h['ssh'] for h in hosts),
+                       job.get('execution')], sort_keys=True)
 
 
 def dispatch(cfg, queue):
@@ -164,12 +176,14 @@ def dispatch(cfg, queue):
                 dependencies = [d['slurm_id'] for d in deps if d['status'] != 'succeeded']
                 if any(d.get('allocation_members') and d['status'] != 'succeeded' for d in deps):
                     raise ValueError('Wait for the shared-allocation dependency to finish before submitting dependent jobs')
-                key = pair_key(cfg, job, referenced)
-                partner = next((other for other in by_id.values() if key is not None
-                                and other['id'] != job['id'] and other['id'] not in handled
-                                and pair_key(cfg, other, referenced) == key), None)
-                if partner:
-                    jobs = [job, partner]
+                key = group_key(cfg, job, referenced)
+                jobs = [job]
+                if key is not None:
+                    peers = (other for other in by_id.values()
+                             if other['id'] != job['id'] and other['id'] not in handled
+                             and group_key(cfg, other, referenced) == key)
+                    jobs.extend(islice(peers, job['slurm']['jobs_per_node'] - 1))
+                if len(jobs) > 1:
                     for item in jobs:
                         prepare(cfg, item)
                         item['status'] = 'dispatching'

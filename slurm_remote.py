@@ -14,6 +14,7 @@ import sys
 import time
 
 TERMINAL = {'succeeded', 'failed', 'cancelled'}
+MAX_JOBS_PER_NODE = 4
 
 
 def root():
@@ -55,10 +56,12 @@ def seconds(value):
     return result
 
 
-def batch_command(job, path, dependencies):
+def batch_command(job, path, dependencies, *, cpus_per_task=None):
     opts = job['slurm']
+    if cpus_per_task is None:
+        cpus_per_task = opts['cpus_per_task']
     args = ['sbatch', '--parsable', '--partition=' + opts['partition'],
-            '--nodes=1', '--ntasks=1', '--cpus-per-task=' + str(opts['cpus_per_task']),
+            '--nodes=1', '--ntasks=1', '--cpus-per-task=' + str(cpus_per_task),
             '--time=' + opts['time'], '--job-name=js-' + job['id'],
             '--chdir=' + str(path), '--output=' + str(path / 'output.log'),
             '--error=' + str(path / 'output.log'), '--open-mode=append',
@@ -121,8 +124,8 @@ def submit(request):
 
 def submit_group(request):
     jobs = request['jobs']
-    if len(jobs) != 2 or len({j['id'] for j in jobs}) != 2:
-        raise ValueError('A shared allocation requires exactly two different jobs')
+    if not 2 <= len(jobs) <= MAX_JOBS_PER_NODE or len({j['id'] for j in jobs}) != len(jobs):
+        raise ValueError(f'A shared allocation requires 2 to {MAX_JOBS_PER_NODE} different jobs')
     leader = jobs[0]['id']
     paths = [directory(j['id']) for j in jobs]
     # A previous invocation may have died partway through the journal writes.
@@ -157,7 +160,8 @@ def submit_group(request):
     (paths[0] / 'slurm_group.py').write_text(request['group_source'])
     (paths[0] / 'batch.sh').write_text('#!/bin/bash\nset -euo pipefail\nexec ' + shlex.join(
         ['/usr/bin/python3', '-u', str(paths[0] / 'slurm_group.py'), leader]) + '\n')
-    command = batch_command(jobs[0], paths[0], [])
+    command = batch_command(jobs[0], paths[0], [],
+                            cpus_per_task=sum(job['slurm']['cpus_per_task'] for job in jobs))
     # The coordinator has its own log; individual workers retain output.log.
     command = [('--output=' + str(paths[0] / 'allocation.log')) if x.startswith('--output=')
                else ('--error=' + str(paths[0] / 'allocation.log')) if x.startswith('--error=')

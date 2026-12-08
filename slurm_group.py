@@ -1,4 +1,5 @@
-"""Run two independent container jobs inside ONE exclusive Slurm allocation."""
+"""Run independent container jobs inside one exclusive Slurm allocation."""
+import contextlib
 import importlib.util
 import json
 import os
@@ -13,27 +14,44 @@ import slurm_remote as r
 
 def assignments(jobs, gpus):
     """Prefer separate idle GPUs, then share subject to slots and VRAM budget."""
-    counts, budgets, result = {}, {}, {}
-    limit = min([2] + [job['probe_settings'][job['_allocated_host']].get('max_jobs_per_gpu', 1)
-                       for job in jobs])
-    for gpu in gpus:
-        counts[gpu['uuid']] = 0
-        budgets[gpu['uuid']] = gpu['available_mib']
+    devices = [gpu for gpu in gpus if gpu['idle'] and not gpu['excluded']]
+    counts = {gpu['uuid']: 0 for gpu in devices}
+    # The probe already subtracts gpu_memory_headroom_mib from available_mib.
+    budgets = {gpu['uuid']: gpu['available_mib'] for gpu in devices}
+    limit = min((job['probe_settings'][job['_allocated_host']].get('max_jobs_per_gpu', 1)
+                 for job in jobs), default=1)
     # Assign the largest requirement first so a smaller task cannot crowd it out.
-    for job in sorted(jobs, key=lambda j: j['min_free_mib'], reverse=True):
-        eligible = [g for g in gpus if not g['excluded'] and g['idle']
-                    and counts[g['uuid']] < limit
-                    and budgets[g['uuid']] >= job['min_free_mib']]
-        if not eligible:
-            raise RuntimeError('Insufficient idle GPU slots/VRAM for both jobs in this allocation')
+    ordered = sorted(jobs, key=lambda job: job['min_free_mib'], reverse=True)
+    result = {}
+
+    def assign(index):
+        if index == len(ordered):
+            return True
+        job = ordered[index]
+        required = job['min_free_mib']
+        eligible = [gpu for gpu in devices if counts[gpu['uuid']] < limit
+                    and budgets[gpu['uuid']] >= required]
+
         def rank(gpu):
             priority = max((v for k, v in job['gpu_priorities'].items()
                             if k.casefold() in gpu['name'].casefold()), default=0)
             return (-counts[gpu['uuid']], priority, budgets[gpu['uuid']])
-        gpu = max(eligible, key=rank)
-        result[job['id']] = gpu
-        counts[gpu['uuid']] += 1
-        budgets[gpu['uuid']] -= job['min_free_mib']
+
+        # Try another placement if the preferred GPU leaves a later job stranded.
+        for gpu in sorted(eligible, key=rank, reverse=True):
+            uuid = gpu['uuid']
+            result[job['id']] = gpu
+            counts[uuid] += 1
+            budgets[uuid] -= required
+            if assign(index + 1):
+                return True
+            budgets[uuid] += required
+            counts[uuid] -= 1
+        result.pop(job['id'], None)
+        return False
+
+    if not assign(0):
+        raise RuntimeError('Insufficient idle GPU slots/VRAM for all jobs in this allocation')
     return result
 
 
@@ -46,7 +64,7 @@ def main(leader):
         raise RuntimeError('Group coordinator requires a Slurm allocation')
     path = r.directory(leader)
     ids = json.loads((path / 'group.json').read_text())['members']
-    if len(ids) != 2 or len(set(ids)) != 2:
+    if not 2 <= len(ids) <= r.MAX_JOBS_PER_NODE or len(set(ids)) != len(ids):
         raise RuntimeError('Invalid shared allocation member list')
     jobs = [json.loads((r.directory(i) / 'job.json').read_text()) for i in ids]
     host = socket.gethostname().split('.')[0]
@@ -74,13 +92,14 @@ def main(leader):
         runtime.root_dir().mkdir(mode=0o700, parents=True, exist_ok=True)
         req = dict(jobs[0]['execution'][host], **jobs[0]['probe_settings'][host], id=leader)
         started_template = runtime.template_running(req) is not True
-        print('Preparing two-job allocation on ' + host, flush=True)
+        print(f'Preparing {len(jobs)}-job allocation on {host}', flush=True)
         inv = runtime.probe(req)
         active = [j for j in jobs if not (r.directory(j['id']) / 'cancel.request').exists()]
         plan = assignments(active, inv['gpus'])
         cpus = sorted(os.sched_getaffinity(0))
-        if len(cpus) < max(2, sum(j['slurm']['cpus_per_task'] for j in active)):
-            raise RuntimeError('Allocation must expose at least two CPUs')
+        required_cpus = sum(j['slurm']['cpus_per_task'] for j in active)
+        if len(cpus) < required_cpus:
+            raise RuntimeError(f'Allocation exposes {len(cpus)} CPUs but needs {required_cpus}')
         for index, job in enumerate(active):
             job_path = r.directory(job['id'])
             r.save(job_path / 'assignment.json', dict(slurm_id=os.environ['SLURM_JOB_ID'],
@@ -110,7 +129,8 @@ def main(leader):
             try:
                 process.wait(timeout=max(.1, deadline - time.monotonic()))
             except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
         for log in logs:
             log.close()
