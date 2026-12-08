@@ -36,7 +36,7 @@ python3 scheduler.py gpus
 ## 現在の割り当て方式
 
 - 投入先は `hpcgate`、パーティションは `GPU`、実行時間の上限は72時間です。
-- 計算対象は **glockenspiel・xylophone0・xylophone1・xylophone3**。それ以外のノードには投入しません。ノード選択は Slurm が行うため、従来の GPU 性能順でホストを選ぶ方式とは異なります。
+- 計算対象は **glockenspiel・xylophone0・xylophone1**。それ以外のノードには投入しません（`xylophone3` の RTX 5070 Ti は現行 TensorFlow 2.20 で `CUDA_ERROR_INVALID_PTX` となるため除外済み）。ノード選択は Slurm が行うため、従来の GPU 性能順でホストを選ぶ方式とは異なります。
 - 現環境は GPU GRES が未登録なので、**1つの Slurm 割り当てでノードを占有し、その中で最大2ジョブを実行**します。4ホストで最大8シミュレーションですが、他ユーザーの割り当て・VRAM・ジョブ条件によって減ります。Slurm 上は2シミュレーションで1ジョブと表示されます。
 - `--host xylophone3` などで実行ホストを限定できます。GPU は割り当てノード内で確認し、P100除外・VRAM要件・外部計算の有無を確認して選びます。GPU が使用できない場合はジョブを失敗にし、他ノードへ直接起動することはありません。
 - xylophone3 の RTX 5070 Ti は TensorFlow の GPU 認識まで確認済みです。現行 TensorFlow は compute capability 12.0 向けの事前コンパイル済み CUDA カーネルを含まず、初回に PTX からのコンパイルで30分以上かかる可能性があるという警告が出ます。学習全体の動作確認は別途必要です。

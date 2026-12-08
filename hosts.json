@@ -40,7 +40,7 @@
     "max_cooldown_seconds": 600
   },
   "gpu_memory_headroom_mib": 1024,
-  "excluded_gpu_names": ["P100"],
+  "excluded_gpu_names": ["P100", "RTX 5070 Ti"],
   "shared_queue": {
     "host": "glockenspiel"
   },
@@ -61,9 +61,6 @@
     },
     {
       "ssh": "xylophone1"
-    },
-    {
-      "ssh": "xylophone3"
     }
   ]
 }
