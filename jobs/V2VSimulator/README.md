@@ -33,12 +33,12 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix5/` | 復号済み SCI の強衝突フロー数・候補間の差・最大残存 TTL（局所 39・協調 16 次元） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix6/` | 協調マップ別の最大重み付き比率と二乗重み付き SCI-only 比率（局所 36・協調 19 次元） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix7/` | 強衝突・相対 S-RSSI と有界集約・相対 SCI-only・二乗重み付き比率（局所 39・協調 18 次元） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json`（各 2 ジョブ） |
-| `iuc_mix8/` | 候補ごとのマスク付き Attention 集約（温度 0.5、局所 36・協調 16 次元） | 学習＋依存評価 4 ジョブと、密度別の評価・描画 |
-| `iuc_mix9/` | 自車 RRI・速度による局所・協調 FiLM 変調（局所 36・協調 16 次元） | 学習＋依存評価 4 ジョブと、密度別の評価・描画 |
-| `iuc_mix10/` | 同一環境・同一 RRI のランキング損失を MSE に加算（重み 0.25） | 学習＋依存評価 4 ジョブと、密度別の評価・描画 |
-| `iuc_mix11/` | 予約内の平均報酬と下位 30% の平均を混合（テール重み 0.25） | 学習＋依存評価 4 ジョブと、密度別の評価・描画 |
-| `iuc_mix12/` | 強衝突・残存 TTL と局所・協調の交互作用ゲート（局所 39・協調 16 次元） | 学習＋依存評価 4 ジョブと、密度別の評価・描画 |
-| `iuc_mix13/` | 保持と変更の分離温度、および強衝突に応じた保持減衰 | 学習＋依存評価 4 ジョブと、密度別の評価・描画 |
+| `iuc_mix8/` | 候補ごとのマスク付き Attention 集約（温度 0.5、局所 36・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix9/` | 自車 RRI・速度による局所・協調 FiLM 変調（局所 36・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix10/` | 同一環境・同一 RRI のランキング損失を MSE に加算（重み 0.25） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix11/` | 予約内の平均報酬と下位 30% の平均を混合（テール重み 0.25） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix12/` | 強衝突・残存 TTL と局所・協調の交互作用ゲート（局所 39・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix13/` | 保持と変更の分離温度、および強衝突に応じた保持減衰 | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
 | `analysis/` | 3 台配置での同一資源干渉 PRR、および SPS 下での Tx–Rx センシング観測ズレ（25 m 刻み） | `plot_cochannel_distance_prr.json`、`analyze_tx_rx_observation_gap_bin25_low_density.json`（2 ジョブ、Urban → Highway） |
 
 - `plot_cochannel_distance_prr.json` の PNG・CSV は、既定で `Simulator/save_results/analysis_results/cochannel_distance_prr/` に保存する。
@@ -64,7 +64,7 @@ python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
 
 ### `iuc_mix8`〜`iuc_mix13` の学習・評価
 
-- 各手法に `train.json`、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json` を用意する。`train.json` は H120/U200 の混合学習 1 ジョブと、学習に依存する Urban 200 → Highway 120 → Urban 500 → Highway 300 の評価 4 ジョブで構成する。高密度の投入前に低密度の結果を確認する運用では、学習行と低密度評価だけを選び、高密度は承認後に密度別バッチを使う。
+- 各手法に `train.json`、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json` を用意する。全 `iuc_mix*` の `train.json` は `depends_on` を使わず、1 ジョブ内で「H120/U200 混合学習 `&&` Urban 200 → Highway 120 → Urban 500 → Highway 300 の自動評価」を直列連結し、`slurm.jobs_per_node: 2` を指定する。複数手法を `--queue-only` で積んで `dispatch` すると、1 ノード（`glockenspiel` 含む）あたり 2 学習ジョブが同時にバンドル並列実行される。
 - 評価・描画は各手法の slot 299999 を使う。PHY・物理報酬・50 B 協調マップは `iuc_mix` と共通。FHIR の測定にはベースラインの密度別バッチを使う。
 - `iuc_mix8`〜`iuc_mix12` の評価・描画は `p=1.0, T=0.01, top=50%` を指定する。`iuc_mix13` は学習ロールアウト・評価・描画で `p=1.0, top=50%, T_hold=0.01, T_move=0.025` と、強衝突保持減衰の底 `0.85`・RSRP 閾値 `-100 dBm` を手法の既定値として解決する。上書きには `--simple-temperature`、`--move-temperature`、`--dynamic-hold-base`、`--dynamic-hold-rsrp-dbm` を使える。
 
