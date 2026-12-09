@@ -1,0 +1,39 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "train_iuc_mix13_mcs9_coop_on_mixed_h120_u200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 train_propose.py --method iuc_mix13 --seed 42 --mobility-trace-cache"
+    },
+    {
+      "name": "evaluate_iuc_mix13_mcs9_coop_on_expqboltz_top50_t001_tm0025_p1.0_dhb085_dhr100_slot299999_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix13 --scenario urban --num-vehicles 200 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999",
+      "depends_on": [
+        "train_iuc_mix13_mcs9_coop_on_mixed_h120_u200"
+      ]
+    },
+    {
+      "name": "evaluate_iuc_mix13_mcs9_coop_on_expqboltz_top50_t001_tm0025_p1.0_dhb085_dhr100_slot299999_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix13 --scenario highway --num-vehicles 120 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999",
+      "depends_on": [
+        "train_iuc_mix13_mcs9_coop_on_mixed_h120_u200"
+      ]
+    },
+    {
+      "name": "evaluate_iuc_mix13_mcs9_coop_on_expqboltz_top50_t001_tm0025_p1.0_dhb085_dhr100_slot299999_urban500",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix13 --scenario urban --num-vehicles 500 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999",
+      "depends_on": [
+        "train_iuc_mix13_mcs9_coop_on_mixed_h120_u200"
+      ]
+    },
+    {
+      "name": "evaluate_iuc_mix13_mcs9_coop_on_expqboltz_top50_t001_tm0025_p1.0_dhb085_dhr100_slot299999_highway300",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix13 --scenario highway --num-vehicles 300 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999",
+      "depends_on": [
+        "train_iuc_mix13_mcs9_coop_on_mixed_h120_u200"
+      ]
+    }
+  ]
+}
