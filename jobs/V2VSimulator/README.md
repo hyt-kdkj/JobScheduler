@@ -67,7 +67,7 @@ python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
 
 ### `iuc_mix8`〜`iuc_mix16` の学習・評価
 
-- 各手法に `train.json`、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json` を用意する。全 `iuc_mix*` の `train.json` は `depends_on` を使わず、1 ジョブ内で「H120/U200 混合学習 `&&` Urban 200 → Highway 120 → Urban 500 → Highway 300 の自動評価」を直列連結し、`slurm.jobs_per_node: 2` を指定する。複数手法を `--queue-only` で積んで `dispatch` すると、1 ノード（`glockenspiel` 含む）あたり 2 学習ジョブが同時にバンドル並列実行される。
+- 各手法に `train.json`、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json` を用意する。全 `iuc_mix*` の `train.json` は `depends_on` を使わず、1 ジョブ内で「H120/U200 混合学習 `&&` 4 シナリオ（Urban 500 / Highway 300 / Urban 200 / Highway 120）の一括 4 並列自動評価（全プロセス `wait`・終了コード集約）」を実行し、`slurm.jobs_per_node: 2` を指定する。複数手法を `--queue-only` で積んで `dispatch` すると、1 ノード（`glockenspiel` 含む）あたり 2 学習ジョブが同時にバンドル並列実行される。
 - 評価・描画は各手法の slot 299999 を使う。PHY・物理報酬・50 B 協調マップは `iuc_mix` と共通。FHIR の測定にはベースラインの密度別バッチを使う。
 - `iuc_mix8`〜`iuc_mix12` と `iuc_mix14`〜`iuc_mix16` の評価・描画は `p=1.0, T=0.01, top=50%` を指定する。`iuc_mix13` は学習ロールアウト・評価・描画で `p=1.0, top=50%, T_hold=0.01, T_move=0.025` と、強衝突保持減衰の底 `0.85`・RSRP 閾値 `-100 dBm` を手法の既定値として解決する。上書きには `--simple-temperature`、`--move-temperature`、`--dynamic-hold-base`、`--dynamic-hold-rsrp-dbm` を使える。
 
