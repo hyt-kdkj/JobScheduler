@@ -42,6 +42,8 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix14/` | 300 ms と 1,000 ms の CAM 集約（局所 36・協調 22 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
 | `iuc_mix15/` | 独立 Sigmoid 2 ヘッドの CAM 重み付け（局所 36・協調 22 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
 | `iuc_mix16/` | RRI ごとの Hold / Move 層別経験再生（局所 36・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix17/` | 保持・変更分離 Advantage ヘッドと通常の経験再生（局所 36・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix18/` | 保持・変更分離 Advantage ヘッドと RRI ごとの Hold 70% / Move 30% 層別経験再生（局所 36・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
 | `analysis/` | 3 台配置での同一資源干渉 PRR、および SPS 下での Tx–Rx センシング観測ズレ（25 m 刻み） | `plot_cochannel_distance_prr.json`、`analyze_tx_rx_observation_gap_bin25_low_density.json`（2 ジョブ、Urban → Highway） |
 
 - `plot_cochannel_distance_prr.json` の PNG・CSV は、既定で `Simulator/save_results/analysis_results/cochannel_distance_prr/` に保存する。
@@ -65,11 +67,12 @@ python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
 - 学習は H120/U200 の混合学習。評価・描画は各手法の slot 299999 と、`iuc_mix` と同じ推論設定（`p=1.0, T=0.01, top=50%`）を使う。
 - 低密度は Urban 200 → Highway 120、高密度は Urban 500 → Highway 300。描画は保存済みの評価を読み込む。FHIR の測定には対応する `baseline/evaluate_{low,high}_density.json` を使う。
 
-### `iuc_mix8`〜`iuc_mix16` の学習・評価
+### `iuc_mix8`〜`iuc_mix18` の学習・評価
 
 - 各手法に `train.json`、`evaluate_{low,high}_density.json`、`plot_{low,high}_density.json` を用意する。全 `iuc_mix*` の `train.json` は `depends_on` を使わず、1 ジョブ内で「H120/U200 混合学習 `&&` 4 シナリオ（Urban 500 / Highway 300 / Urban 200 / Highway 120）の一括 4 並列自動評価（全プロセス `wait`・終了コード集約）」を実行し、`slurm.jobs_per_node: 2` を指定する。複数手法を `--queue-only` で積んで `dispatch` すると、1 ノード（`glockenspiel` 含む）あたり 2 学習ジョブが同時にバンドル並列実行される。
 - 評価・描画は各手法の slot 299999 を使う。PHY・物理報酬・50 B 協調マップは `iuc_mix` と共通。FHIR の測定にはベースラインの密度別バッチを使う。
-- `iuc_mix8`〜`iuc_mix12` と `iuc_mix14`〜`iuc_mix16` の評価・描画は `p=1.0, T=0.01, top=50%` を指定する。`iuc_mix13` は学習ロールアウト・評価・描画で `p=1.0, top=50%, T_hold=0.01, T_move=0.025` と、強衝突保持減衰の底 `0.85`・RSRP 閾値 `-100 dBm` を手法の既定値として解決する。上書きには `--simple-temperature`、`--move-temperature`、`--dynamic-hold-base`、`--dynamic-hold-rsrp-dbm` を使える。
+- `iuc_mix17`・`iuc_mix18` の `train.json` は混合学習後に高密度評価も起動する。投入時は高密度実行についてユーザーの判断を確認する。
+- `iuc_mix8`〜`iuc_mix12` と `iuc_mix14`〜`iuc_mix18` の評価・描画は `p=1.0, T=0.01, top=50%` を指定する。`iuc_mix13` は学習ロールアウト・評価・描画で `p=1.0, top=50%, T_hold=0.01, T_move=0.025` と、強衝突保持減衰の底 `0.85`・RSRP 閾値 `-100 dBm` を手法の既定値として解決する。上書きには `--simple-temperature`、`--move-temperature`、`--dynamic-hold-base`、`--dynamic-hold-rsrp-dbm` を使える。
 
 ### `iuc_mix` 低密度推論スイープ（完了）
 
