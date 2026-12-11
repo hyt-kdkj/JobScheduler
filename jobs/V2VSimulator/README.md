@@ -46,6 +46,8 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix16/` | RRI ごとの Hold / Move 層別経験再生（局所 36・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
 | `iuc_mix17/` | 保持・変更分離 Advantage ヘッドと通常の経験再生（局所 36・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
 | `iuc_mix18/` | 保持・変更分離 Advantage ヘッドと RRI ごとの Hold 70% / Move 30% 層別経験再生（局所 36・協調 16 次元） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix19/` | `iuc_mix` と同じ協調 16 次元で 400,000 ステップ混合学習（slot 399999） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
+| `iuc_mix20/` | `iuc_mix2` と同じ協調 14 次元で 400,000 ステップ混合学習（slot 399999） | `train.json`（学習＋4 評価連結、`jobs_per_node: 2`）、密度別の評価・描画 |
 | `analysis/` | 3 台配置での同一資源干渉 PRR、および SPS 下での Tx–Rx センシング観測ズレ（25 m 刻み） | `plot_cochannel_distance_prr.json`、`analyze_tx_rx_observation_gap_bin25_low_density.json`（2 ジョブ、Urban → Highway） |
 
 - `plot_cochannel_distance_prr.json` の PNG・CSV は、既定で `Simulator/save_results/analysis_results/cochannel_distance_prr/` に保存する。
@@ -75,6 +77,11 @@ python3 analysis/analyze_tx_rx_observation_gap.py --summarize \
 - 評価・描画は各手法の slot 299999 を使う。PHY・物理報酬・50 B 協調マップは `iuc_mix` と共通。FHIR の測定にはベースラインの密度別バッチを使う。
 - この節の `train.json` は混合学習後に高密度評価も起動する。投入時は高密度実行についてユーザーの判断を確認する。
 - `iuc_mix2`・`iuc_mix3`、`iuc_mix8`〜`iuc_mix12`、`iuc_mix14`〜`iuc_mix18` の評価・描画は `expected_q_boltzmann` の `p=1.0, T=0.01, top=50%` を指定する。`iuc_mix13` は学習ロールアウト・評価・描画で `p=1.0, top=50%, T_hold=0.01, T_move=0.025` と、強衝突保持減衰の底 `0.85`・RSRP 閾値 `-100 dBm` を手法の既定値として解決する。上書きには `--simple-temperature`、`--move-temperature`、`--dynamic-hold-base`、`--dynamic-hold-rsrp-dbm` を使える。
+
+### `iuc_mix19`・`iuc_mix20` の学習・評価
+
+- バッチ構成・推論設定は `iuc_mix2` と共通。混合学習は 400,000 ステップで、学習後の 4 並列評価と密度別の評価・描画は slot 399999 を使う。
+- `train.json` は学習完了後に高密度評価も起動するため、高密度実行についてユーザーの判断を確認してから投入する。
 
 ### `iuc_mix` 低密度推論スイープ（完了）
 
