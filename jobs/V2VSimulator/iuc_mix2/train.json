@@ -1,0 +1,14 @@
+{
+  "defaults": {
+    "project": "V2VSimulator",
+    "slurm": {
+      "jobs_per_node": 2
+    }
+  },
+  "jobs": [
+    {
+      "name": "train_iuc_mix2_mcs9_coop_on_mixed_h120_u200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 train_propose.py --method iuc_mix2 --seed 42 --mobility-trace-cache && ( env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix2 --scenario urban --num-vehicles 500 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 & p1=$!; env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix2 --scenario highway --num-vehicles 300 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 & p2=$!; env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix2 --scenario urban --num-vehicles 200 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 & p3=$!; env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix2 --scenario highway --num-vehicles 120 --mobility-trace-cache --agents SPS IPMI Propose --analysis-only --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 & p4=$!; rc=0; for p in $p1 $p2 $p3 $p4; do wait \"$p\" || rc=1; done; exit $rc )"
+    }
+  ]
+}
