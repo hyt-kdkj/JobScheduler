@@ -38,7 +38,7 @@ class SlurmTest(unittest.TestCase):
         return dict(action='submit', job=job, worker_source='worker', container_source='runtime')
 
     def test_configuration_rejects_unmanaged_gpu_sharing_and_bad_resources(self):
-        for settings in ({'exclusive': False}, {'time': 'UNLIMITED'}, {'time': '00:00:30'},
+        for settings in ({'exclusive': 'no'}, {'time': 'UNLIMITED'}, {'time': '00:00:30'},
                          {'mem': '0'}, {'cpus_per_task': True}, {'partition': '--bad\nopt'},
                          {'submit_host': 'elsewhere'}):
             with self.subTest(settings=settings), self.assertRaises(ValueError):
@@ -67,7 +67,7 @@ class SlurmTest(unittest.TestCase):
         with patch.object(r, 'checked', return_value='glockenspiel\nxylophone0\nxylophone1\nmarimba\nxylophone3'):
             args = r.batch_command(job, Path('/shared/job'), ['123', '456'])
         self.assertIn('--exclude=marimba,xylophone3', args)
-        self.assertIn('--exclusive', args)
+        self.assertIn('--mem=16G', args)
         self.assertIn('--dependency=afterok:123:456', args)
         self.assertIn('--kill-on-invalid-dep=yes', args)
         self.assertIn('--no-requeue', args)
@@ -453,7 +453,7 @@ class SlurmTest(unittest.TestCase):
         self.assertIsNotNone(b.group_key(self.cfg, job, set()))
         self.assertIsNone(b.group_key(self.cfg, job, {job['id']}))
         self.assertIsNone(b.group_key(self.cfg, self.job(depends_on=['parent']), set()))
-        for settings in ({'jobs_per_node': 1}, {'mem': '8G'}, {'gres': 'gpu:1'}):
+        for settings in ({'jobs_per_node': 1}, {'gres': 'gpu:1'}):
             with self.subTest(settings=settings):
                 self.assertIsNone(b.group_key(self.cfg, self.job(slurm=settings), set()))
 

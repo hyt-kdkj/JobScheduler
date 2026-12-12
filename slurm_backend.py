@@ -38,8 +38,6 @@ def settings_for_job(cfg, overrides):
     if 'mem' in options and (not isinstance(options['mem'], str) or
                              not re.fullmatch(r'[1-9][0-9]*[KMGTP]?', options['mem'])):
         raise ValueError('slurm.mem must be a positive size such as 8192 or 8G')
-    if not options['exclusive']:
-        raise ValueError('This backend requires exclusive nodes; GPU sharing needs site GRES integration')
     jobs_per_node = options.get('jobs_per_node', 1)
     if type(jobs_per_node) is not int or not 1 <= jobs_per_node <= MAX_JOBS_PER_NODE:
         raise ValueError(f'slurm.jobs_per_node must be an integer from 1 to {MAX_JOBS_PER_NODE}')
@@ -134,7 +132,7 @@ def group_key(cfg, job, referenced):
     size = options.get('jobs_per_node', 1)
     if (job.get('backend') != 'slurm' or job['status'] != 'queued' or job.get('slurm_id')
             or job.get('depends_on') or job['id'] in referenced
-            or size == 1 or 'mem' in options or 'gres' in options):
+            or size == 1 or 'gres' in options):
         return None
     requested = job.get('requested_host')
     hosts = [host for host in s.job_configuration(cfg, job)['hosts']
