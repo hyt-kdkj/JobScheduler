@@ -31,14 +31,18 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。完了済みの低密度スイープは下記の 4 条件）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 20 ジョブ）、`plot_10seeds_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix2/` | Huber loss（`delta=0.5`）、cosine LR（更新 500〜5760 で `1e-4` → `1e-6`）、更新 3600 以降の EMA（`decay=0.995`）を評価用チェックポイントに保存。局所 36・協調 16 次元、モデルタグ `_huber_ema` | `train.json`、密度別の評価・描画 |
 | `iuc_mix3/` | 局所センシング履歴を 200 ms × 5 区間に集約。局所 21・協調 16 次元、モデルタグ `_hist200ms` | `train.json`、密度別の評価・描画 |
+| `iuc_mix4/` | Oracle CTDE、20% 候補、`--harm-weight 1.0`、モデルタグ `_oracle` | `train.json`、密度別の評価・描画 |
+| `iuc_mix5/` | Oracle CTDE、20% 候補、`--harm-weight 2.0`、モデルタグ `_oracle` | `train.json`、密度別の評価・描画 |
+| `iuc_mix6/` | Oracle CTDE、20% 候補、`--harm-weight 0.0`、モデルタグ `_oracle` | `train.json`、密度別の評価・描画 |
 
 共通ベースラインバッチは SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
 
-### `iuc_mix2`・`iuc_mix3` の学習・評価
+### `iuc_mix2`〜`iuc_mix6` の学習・評価
 
-- 学習は H120/U200 の混合環境で 300,000 スロット実行する。評価・描画は slot 299999 と `expected_q_boltzmann` の `p=1.0, T=0.01, top=50%` を使う。PHY・物理報酬・50 B 協調マップは `iuc_mix` と共通。
+- 学習は H120/U200 の混合環境で 300,000 スロット実行する。評価・描画は slot 299999 と `expected_q_boltzmann` の `p=1.0, T=0.01, top=50%` を使う。PHY・50 B 協調マップは `iuc_mix` と共通。
 - `train.json` は学習成功後に Urban 500・Highway 300・Urban 200・Highway 120 の評価を 4 並列で起動し、全評価の終了コードを集約する。`slurm.jobs_per_node: 2` を指定する。高密度評価も起動するため、投入前にユーザー判断を確認する。
 - 密度別バッチは低密度が Urban 200 → Highway 120、高密度が Urban 500 → Highway 300。描画は保存済みの評価を読み込む。FHIR の測定は対応するベースラインの評価バッチを使う。
+- `iuc_mix4`〜`iuc_mix6` は学習中の再選択決定を 25% の確率で抽出し、固定 PHY の全候補報酬で Huber 更新する（`delta=0.5`）。局所 36・協調 16 次元、cosine LR と EMA は `iuc_mix2` と共通。報酬は自車の効用から他車への害に λ を掛けた値を引く。λ はそれぞれ 1.0、2.0、0.0 で、`iuc_mix6` の報酬は自車の効用のみ。評価では局所センシングと 50 B 協調マップを使用する。全提案法と SPS・IPMI・FHIR の標準候補マスクは 20%。
 
 ### `iuc_mix` 低密度推論スイープ（完了）
 
