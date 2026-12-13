@@ -30,8 +30,8 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `baseline/` | SPS・IPMI・IPMI_NO_SPS（SPS 20% 候補抽出なし＋再選択時現タイミング除外）・FHIR（trigger なし）。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 6 ジョブ）、`evaluate_ipmi_no_sps_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 60 ジョブ） |
 | `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。選択制御比較バッチあり）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`evaluate_policy_compare_{low,high}_density.json`（各 8 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 20 ジョブ）、`plot_10seeds_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix3/` | `iuc_mix` の `--harm-weight 1.0` 版（36/16 次元・100 ms 履歴・通常 20% 候補） | `train.json`、密度別の評価・描画 |
-| `iuc_mix7/` | 協調情報つき 20% 候補抽出（S-RSSI 順位 + 協調リスク 50:50）、`--harm-weight 1.0`、モデルタグ `_coop_cand` | `train.json`、密度別の評価・描画 |
-| `iuc_mix8/` | 協調情報つき 20% 候補抽出（S-RSSI 順位 + 協調リスク 50:50）、`--harm-weight 2.0`、モデルタグ `_coop_cand` | `train.json`、密度別の評価・描画 |
+| `iuc_mix7/` | 協調情報つき 20% 候補抽出（S-RSSI 順位 + 協調リスク 50:50）、`--harm-weight 1.0`、モデルタグ `_coop_cand` | `train.json`、密度別の評価・描画、`evaluate_slot269999_{low,high}_density.json` |
+| `iuc_mix8/` | 協調情報つき 20% 候補抽出（S-RSSI 順位 + 協調リスク 50:50）、`--harm-weight 2.0`、モデルタグ `_coop_cand` | `train.json`、密度別の評価・描画、`evaluate_slot269999_{low,high}_density.json` |
 | `iuc_mix9/` | 入力段 $O(K)$ 候補集合相対正規化（`[x, x - mean_pool(x)]`）、`--harm-weight 1.0`、モデルタグ `_pool_rel` | `train.json`、密度別の評価・描画 |
 | `iuc_mix10/` | 入力段 $O(K)$ 候補集合相対正規化（`[x, x - mean_pool(x)]`）、`--harm-weight 2.0`、モデルタグ `_pool_rel` | `train.json`、密度別の評価・描画 |
 | `iuc_mix11/` | 効用・害分離予測ヘッド（$\hat U, \hat H \to Q=\hat U - \lambda\hat H$）、`--harm-weight 1.0`、モデルタグ `_factored_uh` | `train.json`、密度別の評価・描画 |
