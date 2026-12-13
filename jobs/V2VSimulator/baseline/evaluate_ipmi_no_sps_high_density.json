@@ -1,0 +1,15 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "eval_IPMI_NO_SPS_mcs9_tr37885_urban500_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --path-layout v2 --scenario urban --num-vehicles 500 --mobility-trace-cache --agents IPMI_NO_SPS --analysis-only --analysis-seed 10000"
+    },
+    {
+      "name": "eval_IPMI_NO_SPS_mcs9_tr37885_highway300_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --path-layout v2 --scenario highway --num-vehicles 300 --mobility-trace-cache --agents IPMI_NO_SPS --analysis-only --analysis-seed 10000"
+    }
+  ]
+}
