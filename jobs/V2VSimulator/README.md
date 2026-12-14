@@ -28,23 +28,17 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | ディレクトリ | 条件 | バッチ |
 |---|---|---|
 | `baseline/` | SPS・IPMI・IPMI_NO_SPS（SPS 20% 候補抽出なし＋再選択時現タイミング除外）・FHIR（trigger なし）。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 6 ジョブ）、`evaluate_ipmi_no_sps_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 60 ジョブ） |
-| `iuc_mix/` | **新提案モデル（単一モデル H120+U200 50:50 混合学習）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann`（基準 `p=1.0, T=0.01, top=50%`。選択制御比較バッチあり）） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`evaluate_policy_compare_{low,high}_density.json`（各 8 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 20 ジョブ）、`plot_10seeds_{low,high}_density.json`（各 2 ジョブ） |
-| `iuc_mix3/` | `iuc_mix` の `--harm-weight 1.0` 版（36/16 次元・100 ms 履歴・通常 20% 候補） | `train.json`、密度別の評価・描画 |
-| `iuc_mix7/` | 協調情報つき 20% 候補抽出（S-RSSI 順位 + 協調リスク 50:50）、`--harm-weight 1.0`、モデルタグ `_coop_cand` | `train.json`、密度別の評価・描画、`evaluate_slot269999_{low,high}_density.json` |
-| `iuc_mix8/` | 協調情報つき 20% 候補抽出（S-RSSI 順位 + 協調リスク 50:50）、`--harm-weight 2.0`、モデルタグ `_coop_cand` | `train.json`、密度別の評価・描画、`evaluate_slot269999_{low,high}_density.json` |
-| `iuc_mix9/` | 入力段 $O(K)$ 候補集合相対正規化（`[x, x - mean_pool(x)]`）、`--harm-weight 1.0`、モデルタグ `_pool_rel` | `train.json`、密度別の評価・描画 |
-| `iuc_mix10/` | 入力段 $O(K)$ 候補集合相対正規化（`[x, x - mean_pool(x)]`）、`--harm-weight 2.0`、モデルタグ `_pool_rel` | `train.json`、密度別の評価・描画 |
-| `iuc_mix11/` | 効用・害分離予測ヘッド（$\hat U, \hat H \to Q=\hat U - \lambda\hat H$）、`--harm-weight 1.0`、モデルタグ `_factored_uh` | `train.json`、密度別の評価・描画 |
-| `iuc_mix12/` | 効用・害分離予測ヘッド（$\hat U, \hat H \to Q=\hat U - \lambda\hat H$）、`--harm-weight 2.0`、モデルタグ `_factored_uh` | `train.json`、密度別の評価・描画 |
+| `iuc_mix/` | **最終統一提案モデル（単一モデル H120+U200 50:50 混合学習・300k・$\lambda=2.0$）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann [p=1.0, T=0.01, top=50%]`；20% 絞り込み有無の直接比較用 `--candidate-selection-mode nr_rsrp_only` バッチあり） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`train_nr_rsrp_only.json`（1 ジョブ）、`evaluate_nr_rsrp_only_{low,high}_density.json`（各 2 ジョブ）、`plot_nr_rsrp_only_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 20 ジョブ）、`plot_10seeds_{low,high}_density.json`（各 2 ジョブ） |
+| `iuc_mix9/` | 入力段 $O(K)$ 候補集合相対正規化（`[x, x - mean_pool(x)]`）、`--harm-weight 1.0`、モデルタグ `_pool_rel`（未評価・学習探索バグ修正済み） | `train.json`、密度別の評価・描画 |
+| `iuc_mix10/` | 入力段 $O(K)$ 候補集合相対正規化（`[x, x - mean_pool(x)]`）、`--harm-weight 2.0`、モデルタグ `_pool_rel`（未評価・学習探索バグ修正済み） | `train.json`、密度別の評価・描画 |
+| `iuc_mix13/` | 入力段 $O(K)$ 候補集合相対正規化＋近傍 RSRP 重み付き協調 20% 候補（S-RSSI 75% + 近傍 RSRP 協調リスク 25%, `SUCCESS=0.25`）、`--harm-weight 1.0`、モデルタグ `_pool_rel_rcoop` | `train.json`、密度別の評価・描画 |
+| `iuc_mix14/` | 入力段 $O(K)$ 候補集合相対正規化＋近傍 RSRP 重み付き協調 20% 候補（S-RSSI 75% + 近傍 RSRP 協調リスク 25%, `SUCCESS=0.25`）、`--harm-weight 2.0`、モデルタグ `_pool_rel_rcoop` | `train.json`、密度別の評価・描画 |
+| `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
 共通ベースラインバッチは SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
 
-### `iuc_mix2`〜`iuc_mix6` の学習・評価
-
-- 学習は H120/U200 の混合環境で 300,000 スロット実行する。評価・描画は slot 299999 と `expected_q_boltzmann` の `p=1.0, T=0.01, top=50%` を使う。PHY・50 B 協調マップは `iuc_mix` と共通。
-- `train.json` は学習成功後に Urban 500・Highway 300・Urban 200・Highway 120 の評価を 4 並列で起動し、全評価の終了コードを集約する。`slurm.jobs_per_node: 2` を指定する。高密度評価も起動するため、投入前にユーザー判断を確認する。
-- 密度別バッチは低密度が Urban 200 → Highway 120、高密度が Urban 500 → Highway 300。描画は保存済みの評価を読み込む。FHIR の測定は対応するベースラインの評価バッチを使う。
-- `iuc_mix4`〜`iuc_mix6` は学習中の再選択決定を 25% の確率で抽出し、固定 PHY の全候補報酬で Huber 更新する（`delta=0.5`）。局所 36・協調 16 次元、cosine LR と EMA は `iuc_mix2` と共通。報酬は自車の効用から他車への害に λ を掛けた値を引く。λ はそれぞれ 1.0、2.0、0.0 で、`iuc_mix6` の報酬は自車の効用のみ。評価では局所センシングと 50 B 協調マップを使用する。全提案法と SPS・IPMI・FHIR の標準候補マスクは 20%。
+### 整理履歴（2026-12-14）
+- 4 シナリオ評価完了により `iuc_mix`（4 条件平均 `78.68%`）を下回った劣位モデル・比較バッチを整理削除：`iuc_mix/evaluate_policy_compare_{low,high}_density.json`（`normalized_q_boltzmann`・`movet005`）、`iuc_mix3/`（$\lambda=1.0$: `77.55%`）、`iuc_mix7/`（`_coop_cand`, $\lambda=1.0$: s299999 `78.27%` / s269999 `78.53%`）、`iuc_mix8/`（`_coop_cand`, $\lambda=2.0$: `77.89%`）、`iuc_mix11/`・`iuc_mix12/`（`_factored_uh`: `76.44%` / `76.56%`）。
 
 ### `iuc_mix` 低密度推論スイープ（完了）
 
