@@ -50,15 +50,15 @@ class SlurmTest(unittest.TestCase):
             s.dispatch_once(self.cfg, self.q)
         remote.assert_not_called()
 
-    def test_jobs_per_node_accepts_integers_from_one_to_four(self):
-        self.assertEqual(self.job()['slurm']['jobs_per_node'], 4)
-        for size in range(1, 5):
+    def test_jobs_per_node_accepts_integers_from_one_to_max(self):
+        self.assertEqual(self.job()['slurm']['jobs_per_node'], r.MAX_JOBS_PER_NODE)
+        for size in range(1, r.MAX_JOBS_PER_NODE + 1):
             with self.subTest(size=size):
                 self.assertEqual(self.job(slurm={'jobs_per_node': size})['slurm']['jobs_per_node'], size)
 
     def test_jobs_per_node_rejects_out_of_range_and_noninteger_values(self):
-        for size in (0, 5, True, 4.0, '4'):
-            with self.subTest(size=size), self.assertRaisesRegex(ValueError, r'jobs_per_node.*1 to 4'):
+        for size in (0, r.MAX_JOBS_PER_NODE + 1, True, 4.0, '4'):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, rf'jobs_per_node.*1 to {r.MAX_JOBS_PER_NODE}'):
                 self.job(slurm={'jobs_per_node': size})
 
     def test_request_targets_only_configured_nodes_and_uses_slurm_dependencies(self):

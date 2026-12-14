@@ -6,7 +6,7 @@
     "time": "72:00:00",
     "exclusive": false,
     "mem": "16G",
-    "jobs_per_node": 4,
+    "jobs_per_node": 8,
     "cpus_per_task": 1
   },
   "container": "v2vsimulator-v2v-dev-1",
@@ -31,8 +31,8 @@
   },
   "idle_max_used_mib": 512,
   "idle_max_utilization": 10,
-  "max_jobs_per_gpu": 4,
-  "max_jobs_per_host": 4,
+  "max_jobs_per_gpu": 8,
+  "max_jobs_per_host": 8,
   "max_ssh_connections": 1,
   "ssh_gateway": {
     "host": "hpcgate",

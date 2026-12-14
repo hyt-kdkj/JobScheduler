@@ -14,7 +14,7 @@ import sys
 import time
 
 TERMINAL = {'succeeded', 'failed', 'cancelled'}
-MAX_JOBS_PER_NODE = 4
+MAX_JOBS_PER_NODE = 8
 
 
 def root():
