@@ -33,9 +33,21 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix10/` | 入力段 $O(K)$ 候補集合相対正規化（`[x, x - mean_pool(x)]`）、`--harm-weight 2.0`、モデルタグ `_pool_rel`（未評価・学習探索バグ修正済み） | `train.json`、密度別の評価・描画 |
 | `iuc_mix13/` | 入力段 $O(K)$ 候補集合相対正規化＋近傍 RSRP 重み付き協調 20% 候補（S-RSSI 75% + 近傍 RSRP 協調リスク 25%, `SUCCESS=0.25`）、`--harm-weight 1.0`、モデルタグ `_pool_rel_rcoop` | `train.json`、密度別の評価・描画 |
 | `iuc_mix14/` | 入力段 $O(K)$ 候補集合相対正規化＋近傍 RSRP 重み付き協調 20% 候補（S-RSSI 75% + 近傍 RSRP 協調リスク 25%, `SUCCESS=0.25`）、`--harm-weight 2.0`、モデルタグ `_pool_rel_rcoop` | `train.json`、密度別の評価・描画 |
+| `iuc_mix15/` | 協調サマリに重み付きビジー観測の対数和を追加（16 → 17 次元）、`--harm-weight 1.0`、モデルタグ `_coop_abs` | `train.json`、密度別の評価・描画 |
+| `iuc_mix16/` | 同じ協調サマリ、`--harm-weight 2.0`、モデルタグ `_coop_abs` | `train.json`、密度別の評価・描画 |
+| `iuc_mix17/` | 協調サマリにビジー観測ピアの最大受信 CAM RSRP を追加（16 → 17 次元）、`--harm-weight 1.0`、モデルタグ `_max_busy_rsrp` | `train.json`、密度別の評価・描画 |
+| `iuc_mix18/` | 同じ協調サマリ、`--harm-weight 2.0`、モデルタグ `_max_busy_rsrp` | `train.json`、密度別の評価・描画 |
+| `iuc_mix19/` | `is_current` を局所射影と候補間の現リソース差分から除外、`--harm-weight 1.0`、モデルタグ `_no_cur_flag` | `train.json`、密度別の評価・描画 |
+| `iuc_mix20/` | 同じ `is_current` 除外、`--harm-weight 2.0`、モデルタグ `_no_cur_flag` | `train.json`、密度別の評価・描画 |
 | `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
 共通ベースラインバッチは SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
+
+### `iuc_mix15`〜`iuc_mix20` の実験構成
+
+- 標準 LTE 型 `lte_s_rssi` 20% 候補を使い、H120/U200 を 300,000 スロット混合学習する。`train.json` は成功後に slot 299999 で U500、H300、U200、H120 の評価を起動する。
+- 密度別の評価・描画は `expected_q_boltzmann [p=1.0, T=0.01, top=50%]` を使用し、Urban → Highway の順に定義する。並列数は `hosts.json` の既定値（最大 4 ジョブ／ノード）を使う。
+- `iuc_mix19`／`iuc_mix20` は素体 `iuc_mix` と同じ `local_coop`、単一 Q ヘッド、MSE を使う。パック済み局所入力は 36 次元で、局所射影には先頭 35 次元を使う。描画には各定義の測定結果と対応する FHIR の共通キャッシュが必要。
 
 ### 整理履歴（2026-12-14）
 - 4 シナリオ評価完了により `iuc_mix`（4 条件平均 `78.68%`）を下回った劣位モデル・比較バッチを整理削除：`iuc_mix/evaluate_policy_compare_{low,high}_density.json`（`normalized_q_boltzmann`・`movet005`）、`iuc_mix3/`（$\lambda=1.0$: `77.55%`）、`iuc_mix7/`（`_coop_cand`, $\lambda=1.0$: s299999 `78.27%` / s269999 `78.53%`）、`iuc_mix8/`（`_coop_cand`, $\lambda=2.0$: `77.89%`）、`iuc_mix11/`・`iuc_mix12/`（`_factored_uh`: `76.44%` / `76.56%`）。
@@ -44,6 +56,17 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 
 - 評価・描画はそれぞれ `(p, T) = (0.95, 0.01), (0.90, 0.01), (1.00, 0.02), (0.95, 0.02)` を U200 / H120 で実行した。描画バッチ ID は `52c5f8c91d274ae2b4d10846d7bba6ba`。
 - `evaluate_low_density.json`・`plot_low_density.json` の基準 `p=1.00, T=0.01` が両シナリオで PRR 首位。スイープバッチは実行用ディレクトリから整理済み。元の評価・描画定義はコミット `4471c10` の `iuc_mix/{evaluate,plot}_policy_sweep_low_density.json` にある。
+
+### `iuc_mix` の現在スロット同位相除外
+
+- `iuc_mix/evaluate_no_same_slot_{low,high}_density.json` と `iuc_mix/plot_no_same_slot_{low,high}_density.json` を密度ごとに対応させる。各バッチは低密度が Urban 200 → Highway 120、高密度が Urban 500 → Highway 300 の 2 ジョブ。
+- 評価は学習済み slot 299999（`--harm-weight 2.0`）を使い、`--agents Propose` で `--exclude-current-slot-alternatives` を検証する。候補は SPS の 20% 枠から絞り込み、Hold は評価対象に残す。提案法の測定・描画先には `_nosameslot` が付く。
+- 描画は対応する提案法の測定と既存の SPS・IPMI・FHIR キャッシュを参照する。並列数は `hosts.json` の既定値（最大 4 ジョブ／ノード）を使う。
+
+### `iuc_mix` の上位 3 候補期待値比較（`--simple-top-k 3`）
+
+- `iuc_mix/evaluate_topk3_{low,high}_density.json` と `iuc_mix/plot_topk3_{low,high}_density.json` を密度ごとに対応させる（各 2 ジョブ、並列数は `hosts.json` 既定 `4`）。
+- 学習済み slot 299999（`--harm-weight 2.0`）に対し、`expected_q_boltzmann (p=1.0, T=0.01)` の移動候補比較対象を `--simple-top-k 3` に絞って評価する。
 
 ### `iuc_mix` の評価 10 シード
 
