@@ -30,21 +30,16 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `baseline/` | SPS・IPMI・IPMI_NO_SPS（SPS 20% 候補抽出なし＋再選択時現タイミング除外）・FHIR（trigger なし）。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 6 ジョブ）、`evaluate_ipmi_no_sps_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 60 ジョブ） |
 | `iuc_mix/` | **最終統一提案モデル（単一モデル H120+U200 50:50 混合学習・300k・$\lambda=2.0$）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・LTE 型 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann [p=1.0, T=0.01, top=50%]`；20% 絞り込み有無の直接比較用 `--candidate-selection-mode nr_rsrp_only` バッチあり） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`train_nr_rsrp_only.json`（1 ジョブ）、`evaluate_nr_rsrp_only_{low,high}_density.json`（各 2 ジョブ）、`plot_nr_rsrp_only_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 20 ジョブ）、`plot_10seeds_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix14/` | 候補集合相対正規化＋近傍 RSRP 重み付き協調 20% 候補。λ=2.0、`_pool_rel_rcoop` | `train.json`、密度別の評価・描画、密度別の `ckpt_compare` の評価・描画 |
-| `iuc_mix21/` | 協調 500 ms・局所 5 点（21/16 次元）、標準 LTE 20% 候補、Dueling。λ=1.0、`_win500` | `train.json`、密度別の評価・描画 |
-| `iuc_mix22/` | 協調 500 ms・局所 5 点（21/16 次元）、標準 LTE 20% 候補、Dueling。λ=2.0、`_win500` | `train.json`、密度別の評価・描画 |
-| `iuc_mix23/` | 直接 Q 回帰（36/16 次元、協調 1,000 ms）、標準 LTE 20% 候補。λ=1.0、`_direct_q` | `train.json`、密度別の評価・描画 |
-| `iuc_mix24/` | 直接 Q 回帰（36/16 次元、協調 1,000 ms）、標準 LTE 20% 候補。λ=2.0、`_direct_q` | `train.json`、密度別の評価・描画 |
-| `iuc_mix25/` | 協調 500 ms・局所 5 点（21/16 次元）、近傍 RSRP 重み付き協調 20% 候補、Dueling。λ=1.0、`_win500_rcoop` | `train.json`、密度別の評価・描画 |
-| `iuc_mix26/` | 協調 500 ms・局所 5 点（21/16 次元）、近傍 RSRP 重み付き協調 20% 候補、Dueling。λ=2.0、`_win500_rcoop` | `train.json`、密度別の評価・描画 |
+| `iuc_mix22/` | 協調 500 ms・局所 5 点（21/16 次元）、標準 LTE 20% 候補、Dueling。λ=2.0、`_win500` | `train.json`、密度別の評価・描画、密度別の `slot269999` の評価・描画 |
+| `iuc_mix26/` | 協調 500 ms・局所 5 点（21/16 次元）、近傍 RSRP 重み付き協調 20% 候補、Dueling。λ=2.0、`_win500_rcoop` | `train.json`、密度別の評価・描画、密度別の `slot269999` の評価・描画 |
 | `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
 共通ベースラインバッチは SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
 
-### `iuc_mix21`〜`iuc_mix26` の実験構成
+### `iuc_mix22`・`iuc_mix26` の保存済み `slot 269999` 検証
 
-- 共通条件は H120/U200 50:50 の 300,000 スロット混合学習、`local_coop`、単一 Q ヘッド、MSE。学習には既定の探索カリキュラムを使う。各 `train.json` は成功後に slot 299999 で U500、H300、U200、H120 の評価を起動する。
-- 密度別評価と描画は `expected_q_boltzmann [p=1.0, T=0.01, top=50%]`。各 2 ジョブで Urban → Highway の順。新規定義は `hosts.json` の既定並列数を使用する。描画には対応する測定結果と共通ベースラインキャッシュが必要。
-- `iuc_mix25`／`iuc_mix26` の候補スコアは S-RSSI 順位 75% と近傍 RSRP 重み付き協調リスク 25%（`SUCCESS=0.25`）。候補集合相対正規化は無効。
+- 学習曲線解析により、全モデル共通で 272k〜296k に U200 の急落・高 Loss 期が直撃していることが判明。`slot 299999` 時点で高密度平均が基準超えだった `iuc_mix22` (`_win500`, 4-Avg `78.59%`, High `66.40%`) および `iuc_mix26` (`_win500_rcoop`, 4-Avg `78.49%`, High `66.46%`) について、ピーク直後の `{evaluate,plot}_slot269999_{low,high}_density.json`（各 2 ジョブ、`--agents Propose`）を追加した。
+- 4 シナリオ評価で劣位が確定した `iuc_mix21/` (`77.92%`)、`iuc_mix23/` (`78.42%`, U200 Hold `51.7%` 低下)、`iuc_mix24/` (`77.50%`)、`iuc_mix25/` (`77.97%`) のバッチは整理削除済み。
 
 ### `iuc_mix14` の保存済みチェックポイント検証
 
