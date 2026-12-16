@@ -27,7 +27,7 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 
 | ディレクトリ | 条件 | バッチ |
 |---|---|---|
-| `baseline/` | SPS・IPMI・IPMI_NO_SPS（SPS 20% 候補抽出なし＋再選択時現タイミング除外）・FHIR（trigger なし）。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 6 ジョブ）、`evaluate_ipmi_no_sps_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 60 ジョブ） |
+| `baseline/` | SB-SPS・IPMI・IPMI_NO_SPS（SB-SPS 20% 候補抽出なし＋再選択時現タイミング除外）・FHIR（trigger なし）。H120/U200 と H300/U500 で提案法と同一の TR 37.885 v2・1,100 ms 窓・暫定 MCS 9 PHY を使用 | `evaluate_low_density.json`、`evaluate_high_density.json`（各 6 ジョブ）、`evaluate_ipmi_no_sps_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 60 ジョブ） |
 | `iuc_mix/` | **最終統一提案モデル（単一モデル H120+U200 50:50 混合学習・300k・$\lambda=2.0$）**（TR 37.885 v2・**MCS 9 (QPSK, 20 PRB, TBS 389 B)**・1,100 ms 窓・選択窓 `[1, RRI]`・SB-SPS 20% 候補・CAM 2 bit×200 CSR 協調復号マップ 50 B・8 方角 One-hot 軽量 MLP・`local_coop` 2 本柱 Masked Residual Gated Fusion［LSTM/環境要約なし］；H120/U200 と H300/U500、slot 299999・`expected_q_boltzmann [p=1.0, T=0.01, top=50%]`；20% 絞り込み有無の直接比較用 `--candidate-selection-mode nr_rsrp_only` バッチあり） | `train.json`（1 ジョブ）、`evaluate_{low,high}_density.json`（各 2 ジョブ）、`plot_{low,high}_density.json`（各 2 ジョブ）、`train_nr_rsrp_only.json`（1 ジョブ）、`evaluate_nr_rsrp_only_{low,high}_density.json`（各 2 ジョブ）、`plot_nr_rsrp_only_{low,high}_density.json`（各 2 ジョブ）、`evaluate_10seeds_{low,high}_density.json`（各 20 ジョブ）、`plot_10seeds_{low,high}_density.json`（各 2 ジョブ） |
 | `iuc_mix14/` | 候補集合相対正規化＋近傍 RSRP 重み付き協調 20% 候補。λ=2.0、`_pool_rel_rcoop` | `train.json`、密度別の評価・描画、密度別の `ckpt_compare` の評価・描画 |
 | `iuc_mix22/` | 協調 500 ms・局所 5 点（21/16 次元）、標準 SB-SPS 20% 候補、Dueling。λ=2.0、`_win500` | `train.json`、密度別の評価・描画、密度別の `slot269999` の評価・描画 |
@@ -35,9 +35,16 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix27/`・`iuc_mix28/` | 協調 300 ms・局所 3 点（15/16 次元）、`_win300`。λ=1.0/2.0 | `train.json`、密度別の評価・描画 |
 | `iuc_mix29/`・`iuc_mix30/` | 協調 1,000 ms（36/16 次元）、協調サマリの絶対カウント 4 列を有効候補内平均で正規化、`_coop_dinv`。λ=1.0/2.0 | `train.json`、密度別の評価・描画 |
 | `iuc_mix31/`・`iuc_mix32/` | 協調 1,000 ms（36/16 次元）、局所電力を有効候補内の最小値・最大値で正規化、`_rssi_norm`。λ=1.0/2.0 | `train.json`、密度別の評価・描画 |
+| `iuc_mix33/`・`iuc_mix34/` | クリップ付き exp 協調重み・MSE。λ=1.0/2.0、`_win500_expw` | `train.json`、密度別の評価・描画 |
+| `iuc_mix35/`・`iuc_mix36/` | sigmoid 協調重み・Huber（δ=1.0）。λ=1.0/2.0、`_win500_huber` | `train.json`、密度別の評価・描画 |
+| `iuc_mix37/`・`iuc_mix38/` | クリップ付き exp 協調重み・Huber（δ=1.0）。λ=1.0/2.0、`_win500_expw_huber` | `train.json`、密度別の評価・描画 |
 | `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
-共通ベースラインバッチは SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
+共通ベースラインバッチは SB-SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SB-SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
+
+### `iuc_mix33`〜`iuc_mix38` の共通条件
+
+局所 21／協調 16 次元、協調窓 500 ms、標準 SB-SPS 20% 候補、Dueling 単一 Q。6 モデルとも H120+U200 を 50:50 で 300k スロット学習する。`train.json` は slot 299999 の U200・H120 評価までを実行する。評価・描画は各密度 2 ジョブで、高密度は低密度結果で上位条件を選抜した後に実行する。
 
 ### `iuc_mix27`〜`iuc_mix32` の共通条件
 
@@ -70,12 +77,12 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 
 - `iuc_mix/` に `evaluate_10seeds_{low,high}_density.json` と `plot_10seeds_{low,high}_density.json` を配置。測定は 2 シナリオ × 10 シードで各 20 ジョブ。描画は各 2 ジョブ。低密度は Urban 200 → Highway 120、高密度は Urban 500 → Highway 300 の順。
 - 評価シードは `10000`〜`10009`。各ジョブは `--analysis-only` を使用し、通信ウォームアップは Highway 10,000 ステップ、Urban 20,000 ステップ、測定は両方 100,000 ステップ（1 ms/step）。学習済み slot 299999 と既存の推論設定を使用する。
-- SPS・IPMI・FHIR は同一シナリオ・同一シードのキャッシュを共有する（`iuc_mix/plot*.json` は `--agents SPS FHIR IPMI Propose` で 4 手法を一括描画）。シード 10000 は既存の単一シード測定とチェックポイント・設定が一致すればキャッシュを再利用する。
+- SB-SPS・IPMI・FHIR は同一シナリオ・同一シードのキャッシュを共有する（`iuc_mix/plot*.json` は `--agents SPS FHIR IPMI Propose` で 4 手法を一括描画）。シード 10000 は既存の単一シード測定とチェックポイント・設定が一致すればキャッシュを再利用する。
 - 測定が完了したら対応する描画バッチを実行する。`plot_evaluation.py --analysis-only --analysis-seeds ...` は単一シードの保存済み測定を読み込み、シナリオ・手法ごとに `_10seeds_<ハッシュ>` を付けたディレクトリへ図表とシード別・平均・標本標準偏差を保存する。欠けている測定はシードを明示したエラーになる。
 
-### SPS・IPMI・FHIR の評価 10 シード比較
+### SB-SPS・IPMI・FHIR の評価 10 シード比較
 
-- `baseline/evaluate_10seeds_{low,high}_density.json` は SPS/IPMI/FHIR × 2 シナリオ × 10 シードを独立測定する（各 60 ジョブ）。評価シードと通信ウォームアップ・測定時間は提案法の 10 シードバッチと同じ。保存済みの共通ベースラインを再利用できる。
+- `baseline/evaluate_10seeds_{low,high}_density.json` は SB-SPS/IPMI/FHIR × 2 シナリオ × 10 シードを独立測定する（各 60 ジョブ）。評価シードと通信ウォームアップ・測定時間は提案法の 10 シードバッチと同じ。保存済みの共通ベースラインを再利用できる。
 - 測定完了後、`plot_evaluation.py --agents SPS IPMI FHIR --analysis-only --analysis-seeds 10000 10001 10002 10003 10004 10005 10006 10007 10008 10009` に対象シナリオと台数を指定すると、3 手法を同じ図に描画し、シード別 PRR・平均・標本標準偏差を `baseline/<無線プロファイル>/analysis_10seeds_<ハッシュ>/` に保存する。
 
 ### 整理履歴（2026-11-28〜29）
