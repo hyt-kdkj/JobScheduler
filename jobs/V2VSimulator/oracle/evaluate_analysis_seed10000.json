@@ -1,0 +1,55 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "oracle_sps20_old_lam0_seed10000_100k_urban500",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios urban500 --candidate-mode sps20 --harm-mode old --harm-weight 1e-12 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam0_urban500.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam0_seed10000_100k_highway300",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios highway300 --candidate-mode sps20 --harm-mode old --harm-weight 1e-12 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam0_highway300.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam0_seed10000_100k_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios urban200 --candidate-mode sps20 --harm-mode old --harm-weight 1e-12 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam0_urban200.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam0_seed10000_100k_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios highway120 --candidate-mode sps20 --harm-mode old --harm-weight 1e-12 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam0_highway120.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam1_seed10000_100k_urban500",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios urban500 --candidate-mode sps20 --harm-mode old --harm-weight 1.0 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam1_urban500.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam1_seed10000_100k_highway300",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios highway300 --candidate-mode sps20 --harm-mode old --harm-weight 1.0 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam1_highway300.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam1_seed10000_100k_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios urban200 --candidate-mode sps20 --harm-mode old --harm-weight 1.0 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam1_urban200.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam1_seed10000_100k_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios highway120 --candidate-mode sps20 --harm-mode old --harm-weight 1.0 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam1_highway120.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam2_seed10000_100k_urban500",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios urban500 --candidate-mode sps20 --harm-mode old --harm-weight 2.0 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam2_urban500.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam2_seed10000_100k_highway300",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios highway300 --candidate-mode sps20 --harm-mode old --harm-weight 2.0 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam2_highway300.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam2_seed10000_100k_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios urban200 --candidate-mode sps20 --harm-mode old --harm-weight 2.0 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam2_urban200.json"
+    },
+    {
+      "name": "oracle_sps20_old_lam2_seed10000_100k_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_oracle.py --scenarios highway120 --candidate-mode sps20 --harm-mode old --harm-weight 2.0 --warmup-steps 20000 --eval-steps 100000 --seed 10000 --mobility-trace-cache --output-json save_results/v2/oracle/seed10000_analysis_sps20_old_lam2_highway120.json"
+    }
+  ]
+}
