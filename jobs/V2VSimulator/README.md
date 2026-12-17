@@ -42,9 +42,16 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix41/`・`iuc_mix42/` | 他車自身の要求リンク数で正規化した RF・HD 合算害を総和で集約。λ=1.0/2.0、`_win500_peer_sum` | `train.json`、密度別の評価・描画 |
 | `iuc_mix43/`・`iuc_mix44/` | ビジー他車の SCI_ONLY・SUCCESS 別最大重みを追加。現行報酬、λ=1.0/2.0、`_win500_maxpool` | `train.json`、密度別の評価・描画 |
 | `iuc_mix45/`・`iuc_mix46/` | 同じ最大重み特徴に、他車の要求リンク数で正規化した害の確率和を使用。λ=1.0/2.0、`_win500_peer_union_maxpool` | `train.json`、密度別の評価・描画 |
+| `iuc_mix47/`・`iuc_mix48/` | パケットリンク報酬の分母を 10 以上に制限。λ=1.0/2.0、`_win500_nfloor10` | `train.json`、密度別の評価・描画 |
+| `iuc_mix49/`・`iuc_mix50/` | 有効候補プールの最小値を基準とする局所 S-RSSI と協調ビジーのマージンを追加。λ=1.0/2.0、`_win500_relmargin` | `train.json`、密度別の評価・描画 |
+| `iuc_mix51/`・`iuc_mix52/` | 同一スロットの有効候補内で局所 S-RSSI と協調ビジーの最大値を追加。λ=1.0/2.0、`_win500_slotbusy` | `train.json`、密度別の評価・描画 |
 | `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
 共通ベースラインバッチは SB-SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SB-SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
+
+### `iuc_mix47`〜`iuc_mix52` の共通条件
+
+協調窓 500 ms、標準 SB-SPS 20% 候補、sigmoid 協調重み、共有 Dueling Q、MSE。TR 37.885 v2・MCS 9 で H120+U200 を 50:50 で 300k スロット学習し、`train.json` 内で slot 299999 の U200・H120 を評価する。密度別の評価・描画は `SPS IPMI Propose` を指定し、各 2 ジョブ。高密度の投入は低密度結果で条件を選抜した後にユーザーが判断する。
 
 ### `iuc_mix43`〜`iuc_mix46` の共通条件
 
