@@ -52,11 +52,13 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix61/`・`iuc_mix62/` | 9 次元協調サマリ＋最大重み集約。局所／協調 21/9 次元、`_win500_compact_maxpool` | `train.json`、密度別の評価・描画 |
 | `iuc_mix63/`・`iuc_mix64/` | コンパクト協調サマリ＋同一スロット内のビジー最大値。22/10 次元、`_win500_compact_slotbusy` | `train.json`、密度別の評価・描画 |
 | `iuc_mix65/`・`iuc_mix66/` | コンパクト協調サマリ＋候補プール最小値からのマージン。22/10 次元、`_win500_compact_relmargin` | `train.json`、密度別の評価・描画 |
+| `iuc_mix67/`・`iuc_mix68/` | コンパクト協調サマリ。重要度推定ネットは距離列を除く 12 次元で、局所／協調 21/9 次元。保存タグは `_win500_compact_nodist` | `train.json`、密度別の評価・描画 |
+| `iuc_mix69/`・`iuc_mix70/` | コンパクト協調サマリ。重要度推定ネットは RSRP・age の 2 次元で、局所／協調 21/9 次元。保存タグは `_win500_compact_rsrp_age` | `train.json`、密度別の評価・描画 |
 | `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
 共通ベースラインバッチは SB-SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SB-SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
 
-### Wave 4（`iuc_mix61`〜`iuc_mix66`）
+### Wave 4（`iuc_mix61`〜`iuc_mix70`）
 
 協調窓 500 ms、標準 SB-SPS 20% 候補、sigmoid 協調重み、共有 Dueling Q、MSE。現行報酬は `U - λH` で、奇数は λ=1.0、偶数は λ=2.0。学習と推論は Wave 3 と同じ条件を用い、評価は `--agents SPS IPMI_NO_SPS Propose`、描画は `--agents SPS FHIR IPMI_NO_SPS Propose`。高密度の投入は低密度結果で条件を選抜した後にユーザーが判断する。
 
