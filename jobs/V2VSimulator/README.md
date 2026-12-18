@@ -56,9 +56,15 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix69/`・`iuc_mix70/` | コンパクト協調サマリ。重要度推定ネットは RSRP・age の 2 次元で、局所／協調 21/9 次元。保存タグは `_win500_compact_rsrp_age` | `train.json`、密度別の評価・描画 |
 | `iuc_mix71/`・`iuc_mix72/` | コンパクト協調サマリ＋CTDE 反実仮想候補損失。重要度推定入力は 13 次元。λ=1.0/2.0、`_win500_compact_ctde` | `train.json`、密度別の評価・描画 |
 | `iuc_mix73/`・`iuc_mix74/` | 同じ CTDE 損失。重要度推定入力は RSRP・age の 2 次元。λ=1.0/2.0、`_win500_compact_rsrp_age_ctde` | `train.json`、密度別の評価・描画 |
+| `iuc_mix75/`・`iuc_mix76/` | 凍結 PHY の反実仮想採点を使う候補 MSE。重要度推定入力は 13 次元。λ=1.0/2.0、`_win500_compact_pure_cf` | `train.json`、密度別の評価・描画 |
+| `iuc_mix77/`・`iuc_mix78/` | 同じ候補 MSE。重要度推定入力は RSRP・age の 2 次元。λ=1.0/2.0、`_win500_compact_rsrp_age_pure_cf` | `train.json`、密度別の評価・描画 |
 | `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
 共通ベースラインバッチは SB-SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SB-SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
+
+### `iuc_mix75`〜`iuc_mix78`
+
+TR 37.885 v2・MCS 9 で H120+U200 の 180,000 スロット混合学習を行う。偶数 tick の再選択で保持・実選択資源を含む最大 8 候補を 100 ms の凍結 PHY で採点し、`U - λH` に対する全有効候補の平均 MSE を使う。学習バッチ内の U200・H120 評価と密度別評価は `--agents SPS IPMI_NO_SPS Propose`、描画は `--agents SPS FHIR IPMI_NO_SPS Propose`。最終チェックポイントは `--load-slot 179999`。低密度の結果から条件を選抜し、高密度の投入はユーザーが判断する。
 
 ### Wave 5（`iuc_mix71`〜`iuc_mix74`）
 
