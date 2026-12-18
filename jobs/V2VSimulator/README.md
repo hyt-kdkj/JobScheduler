@@ -56,17 +56,17 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix69/`・`iuc_mix70/` | コンパクト協調サマリ。重要度推定ネットは RSRP・age の 2 次元で、局所／協調 21/9 次元。保存タグは `_win500_compact_rsrp_age` | `train.json`、密度別の評価・描画 |
 | `iuc_mix71/`・`iuc_mix72/` | コンパクト協調サマリ＋CTDE 反実仮想候補損失。重要度推定入力は 13 次元。λ=1.0/2.0、`_win500_compact_ctde` | `train.json`、密度別の評価・描画 |
 | `iuc_mix73/`・`iuc_mix74/` | 同じ CTDE 損失。重要度推定入力は RSRP・age の 2 次元。λ=1.0/2.0、`_win500_compact_rsrp_age_ctde` | `train.json`、密度別の評価・描画 |
-| `iuc_mix75/`・`iuc_mix76/` | 凍結 PHY の反実仮想採点を使う候補 MSE。重要度推定入力は 13 次元。λ=1.0/2.0、`_win500_compact_pure_cf` | `train.json`、密度別の評価・描画 |
-| `iuc_mix77/`・`iuc_mix78/` | 同じ候補 MSE。重要度推定入力は RSRP・age の 2 次元。λ=1.0/2.0、`_win500_compact_rsrp_age_pure_cf` | `train.json`、密度別の評価・描画 |
-| `iuc_mix79/`・`iuc_mix80/` | `75/76` と同じ採点条件で候補内平均引き MSE。重要度推定入力は 13 次元。λ=1.0/2.0、`_win500_compact_pure_cf_centered` | `train.json`、密度別の評価・描画 |
-| `iuc_mix81/`・`iuc_mix82/` | `77/78` と同じ採点条件で候補内平均引き MSE。重要度推定入力は RSRP・age の 2 次元。λ=1.0/2.0、`_win500_compact_rsrp_age_pure_cf_centered` | `train.json`、密度別の評価・描画 |
+| `iuc_mix75/` | 6 次元対称協調＋役割分離 CTDE。重要度推定入力 13 次元。λ=1.0、`_win500_sym6_altctde` | `train.json`、密度別の評価・描画 |
+| `iuc_mix77/` | 6 次元対称協調＋役割分離 CTDE。重要度推定入力 2 次元。λ=1.0、`_win500_sym6_rsrp_age_altctde` | `train.json`、密度別の評価・描画 |
+| `iuc_mix79/` | 6 次元対称協調＋役割分離 CTDE。重要度推定入力 13 次元。λ=1.0、`_win300_sym6_altctde` | `train.json`、密度別の評価・描画 |
+| `iuc_mix81/` | 6 次元対称協調＋役割分離 CTDE。重要度推定入力 2 次元。λ=1.0、`_win300_sym6_rsrp_age_altctde` | `train.json`、密度別の評価・描画 |
 | `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
 共通ベースラインバッチは SB-SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SB-SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
 
-### `iuc_mix75`〜`iuc_mix82`
+### `iuc_mix75`・`iuc_mix77`・`iuc_mix79`・`iuc_mix81`
 
-TR 37.885 v2・MCS 9 で H120+U200 の 180,000 スロット混合学習を行う。偶数 tick の再選択で、Q 値上位 50% の候補と保持・実選択資源の和集合を 100 ms の凍結 PHY で一度だけ採点する。`75`〜`78` は `U - λH` に対する全有効候補の MSE を使う。対応する `79`〜`82` では、有効候補が 2 件以上ある行で Q 値とスコアからそれぞれ行平均を引き、対象候補全体の MSE を計算する。学習バッチ内の U200・H120 評価と密度別評価は `--agents SPS IPMI_NO_SPS Propose`、描画は `--agents SPS FHIR IPMI_NO_SPS Propose`。最終チェックポイントは `--load-slot 179999`。低密度の結果から条件を選抜し、高密度の投入はユーザーが判断する。
+TR 37.885 v2・MCS 9 で H120+U200 の 180,000 スロット混合学習を行う。λ=1.0。各再選択イベントで保持資源を除き、予測 Q 値上位 50% の代替候補（最低 2 件）を凍結 PHY で採点する。代替候補が 2 件未満なら採点を省く。TD 損失に候補内中心化 MSE を係数 1.0 で加える。学習バッチ内の低密度評価、密度別評価、描画はすべて `--agents SPS IPMI_NO_SPS Propose`、`--load-slot 179999`、`expqboltz_top50_t001_p1.0`。高密度の投入は低密度の結果を確認してユーザーが判断する。
 
 ### Wave 5（`iuc_mix71`〜`iuc_mix74`）
 
