@@ -60,9 +60,19 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 | `iuc_mix77/` | 6 次元対称協調＋役割分離 CTDE。重要度推定入力 2 次元。λ=1.0、`_win500_sym6_rsrp_age_altctde` | `train.json`、密度別の評価・描画 |
 | `iuc_mix79/` | 6 次元対称協調＋役割分離 CTDE。重要度推定入力 13 次元。λ=1.0、`_win300_sym6_altctde` | `train.json`、密度別の評価・描画 |
 | `iuc_mix81/` | 6 次元対称協調＋役割分離 CTDE。重要度推定入力 2 次元。λ=1.0、`_win300_sym6_rsrp_age_altctde` | `train.json`、密度別の評価・描画 |
+| `iuc_mix83/` | 局所／協調 21/9 次元、重要度推定入力 13 次元。λ=1.0、`_win500_compact_altctde` | `train.json`、密度別の評価・描画 |
+| `iuc_mix85/` | 局所／協調 21/9 次元、重要度推定入力 2 次元。λ=1.0、`_win500_compact_rsrp_age_altctde` | `train.json`、密度別の評価・描画 |
+| `iuc_mix87/` | 局所／協調 15/18 次元、重要度推定入力 13 次元。λ=1.0、`_win300_maxpool_altctde` | `train.json`、密度別の評価・描画 |
+| `iuc_mix89/` | 局所／協調 15/18 次元、重要度推定入力 2 次元。λ=1.0、`_win300_maxpool_rsrp_age_altctde` | `train.json`、密度別の評価・描画 |
 | `analysis/` | Tx–Rx 観測差解析・同一チャネル距離別 PRR 解析 | `analyze_tx_rx_observation_gap_bin25_low_density.json`、`plot_cochannel_distance_prr.json` |
 
 共通ベースラインバッチは SB-SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SB-SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
+
+### `iuc_mix83`・`iuc_mix85`・`iuc_mix87`・`iuc_mix89`
+
+`tx_fail` を含む Compact 9d（500 ms）または `iuc_mix58` と同じ MaxPool 18d（300 ms）を役割分離 CTDE と組み合わせる。各再選択イベントで保持資源を除き、予測 Q 値上位 50% の代替候補を採点する。中心化 MSE の係数は 1.0。
+
+`train.json` は λ=1.0 の H120+U200 混合学習を 180,000 スロット行い、`slot179999` の U200・H120 評価を続けて実行する。評価・描画は同じスロットと `SPS IPMI_NO_SPS Propose`、`expqboltz_top50_t001_p1.0` を使用する。高密度（U500・H300）の投入は低密度の結果を確認してユーザーが判断する。
 
 ### `iuc_mix75`・`iuc_mix77`・`iuc_mix79`・`iuc_mix81`
 
