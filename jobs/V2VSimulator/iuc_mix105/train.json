@@ -1,0 +1,11 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "train_iuc_mix105_bandit_mixed",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 train_propose.py --method iuc_mix105 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --seed 42 && env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix105 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --training-seed 42 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only && env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix105 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --training-seed 42 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only && env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix105 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --training-seed 42 --scenario urban --num-vehicles 500 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only && env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix105 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --training-seed 42 --scenario highway --num-vehicles 300 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only"
+    }
+  ]
+}
