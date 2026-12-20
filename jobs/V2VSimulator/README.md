@@ -23,6 +23,12 @@
 
 ## ディレクトリ一覧
 
+`iuc_mix117/`、`iuc_mix119/`、`iuc_mix121/`、`iuc_mix123/`、`iuc_mix125/`、`iuc_mix127/`、`iuc_mix129/`、`iuc_mix131/`、`iuc_mix133/`、`iuc_mix135/`、`iuc_mix137/`、`iuc_mix139/` は最終学習波の 12 手法。各 5 バッチで、H120/U200 混合学習は seed 42、λ=1.0、300,000 スロット。
+
+- `train.json` は学習後に slot 299999 を使い、Urban 200 → Highway 120 → Urban 500 → Highway 300 を順次評価する。
+- `evaluate_{low,high}_density.json` と `plot_{low,high}_density.json` は各 2 ジョブ。評価と描画は SPS・IPMI_NO_SPS・Propose、MCS 9、`expected_q_boltzmann`（p=1.0、top=0.5、T=0.01）を使用する。
+- 全手法で協調窓 300 ms、18 次元 MaxPool と current を含む Full CTDE を使用する。137/139 は同一スロットの局所 RSSI と協調ビジーの最大値を局所入力に追加する。
+
 **`iuc_mix108`〜`iuc_mix115`** は各5バッチ。H120/U200混合、seed 42・300k、学習後は最終slot 299999で U200 → H120 → U500 → H300 を評価する。評価・描画の密度別バッチは同じ4条件、seed 10000・100k。
 
 NR の LDPC/Polar 校正データが未配置のため、実行用バッチは既存の MCS 9 PHY を使う。旧 TR 36.885 と TR 37.885/MCS 7 単独のベースライン定義を整理し、手法間で PHY を揃えた。NR 用のテーブル条件と起動方法は V2VSimulator の `docs/nr_v2x_specification.md` を参照。
