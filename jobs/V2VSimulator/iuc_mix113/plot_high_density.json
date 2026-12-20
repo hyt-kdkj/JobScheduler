@@ -1,0 +1,15 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "plot_iuc_mix113_bandit_urban500",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 plot_evaluation.py --method iuc_mix113 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 500 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only"
+    },
+    {
+      "name": "plot_iuc_mix113_bandit_highway300",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 plot_evaluation.py --method iuc_mix113 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 300 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only"
+    }
+  ]
+}
