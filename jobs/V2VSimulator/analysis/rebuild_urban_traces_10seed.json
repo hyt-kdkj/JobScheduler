@@ -1,0 +1,87 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "rebuild_trace_urban200_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10000, \\\"sumo_seed\\\": 10000, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10001",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10001, \\\"sumo_seed\\\": 10001, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10002",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10002, \\\"sumo_seed\\\": 10002, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10003",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10003, \\\"sumo_seed\\\": 10003, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10004",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10004, \\\"sumo_seed\\\": 10004, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10005",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10005, \\\"sumo_seed\\\": 10005, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10006",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10006, \\\"sumo_seed\\\": 10006, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10007",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10007, \\\"sumo_seed\\\": 10007, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10008",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10008, \\\"sumo_seed\\\": 10008, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban200_seed10009",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:200:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 200, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10009, \\\"sumo_seed\\\": 10009, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10000, \\\"sumo_seed\\\": 10000, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10001",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10001, \\\"sumo_seed\\\": 10001, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10002",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10002, \\\"sumo_seed\\\": 10002, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10003",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10003, \\\"sumo_seed\\\": 10003, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10004",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10004, \\\"sumo_seed\\\": 10004, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10005",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10005, \\\"sumo_seed\\\": 10005, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10006",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10006, \\\"sumo_seed\\\": 10006, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10007",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10007, \\\"sumo_seed\\\": 10007, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10008",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10008, \\\"sumo_seed\\\": 10008, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    },
+    {
+      "name": "rebuild_trace_urban500_seed10009",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -c \"from utils.config_loader import load_config; from utils.config_schema import build_env_config; from utils.v2x_env import V2XEnvironment; cfg = load_config(\\\"configs/evaluate.yaml#urban:500:iuc_mix129\\\"); env_cfg = build_env_config(cfg, overrides={\\\"scenario\\\": \\\"urban\\\", \\\"num_vehicles\\\": 500, \\\"mobility_trace_cache\\\": True, \\\"seed\\\": 10009, \\\"sumo_seed\\\": 10009, \\\"max_steps\\\": 120000}); env = V2XEnvironment(env_cfg); p = env.sumo_provider; p.reset(); print(\\\"TRACE_PATH:\\\", p.path, \\\"REPLAY:\\\", p.replay is not None, flush=True); [p.step() for _ in range(120000)]; p.close(); print(\\\"DONE:\\\", p.path, flush=True)\""
+    }
+  ]
+}
