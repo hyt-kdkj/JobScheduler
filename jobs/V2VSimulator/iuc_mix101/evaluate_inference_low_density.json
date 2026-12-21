@@ -1,0 +1,71 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "evaluate_iuc_mix101_inf0_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF0 --study-oracle-rate 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf1_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF1 --study-oracle-rate 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf2_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF2 --study-oracle-rate 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf3_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF3 --study-oracle-rate 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf4_t0p02_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF4 --study-oracle-rate 0.02 --study-temperature 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf4_t0p05_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF4 --study-oracle-rate 0.02 --study-temperature 0.05"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf5_t0p02_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF5 --study-oracle-rate 0.02 --study-temperature 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf5_t0p05_urban200",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario urban --num-vehicles 200 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF5 --study-oracle-rate 0.02 --study-temperature 0.05"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf0_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF0 --study-oracle-rate 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf1_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF1 --study-oracle-rate 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf2_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF2 --study-oracle-rate 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf3_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF3 --study-oracle-rate 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf4_t0p02_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF4 --study-oracle-rate 0.02 --study-temperature 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf4_t0p05_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF4 --study-oracle-rate 0.02 --study-temperature 0.05"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf5_t0p02_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF5 --study-oracle-rate 0.02 --study-temperature 0.02"
+    },
+    {
+      "name": "evaluate_iuc_mix101_inf5_t0p05_highway120",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix101 --harm-weight 1.0 --path-layout v2 --mobility-trace-cache --load-slot 299999 --scenario highway --num-vehicles 120 --agents SPS FHIR IPMI_NO_SPS Propose --analysis-only --analysis-seed 10000 --inference-study INF5 --study-oracle-rate 0.02 --study-temperature 0.05"
+    }
+  ]
+}

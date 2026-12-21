@@ -89,6 +89,10 @@ NR の LDPC/Polar 校正データが未配置のため、実行用バッチは�
 
 共通ベースラインバッチは SB-SPS・IPMI・FHIR を同じ TR 37.885 v2・MCS 9 条件で評価する。FHIR は通常再選択時の受信ヒントによる SB-SPS 候補除外を追加する。低密度の結果を確認してから高密度を実行する。
 
+### `iuc_mix101` 固定重みの推論比較
+
+`iuc_mix101/evaluate_inference_{low,high}_density.json` は slot 299999、seed 10000、100kステップでINF0〜INF5を比較する。INF4・INF5はT=0.02と0.05、Oracleは決定の2%を抽出する。各密度に2環境×8設定。対応する描画バッチは `plot_inference_{low,high}_density.json`。比較条件・集計方法は `V2VSimulator/docs/ai/iuc_mix101_inference_study.md` を参照。
+
 ### `iuc_mix100`〜`iuc_mix107`
 
 Oracle 補助型 Neural Contextual Bandit の8案。各 `train.json` は H120/U200 を混合して300kスロット学習し、成功後に同じ最終チェックポイント（学習 seed 42、`slot 299999`）で U200 → H120 → U500 → H300 を順次評価する。各評価は seed 10000・100kステップ、暫定 MCS 9、greedy 推論で、SPS・FHIR・IPMI_NO_SPS と比較する。評価・描画の密度別バッチは個別の再実行にも使える。全案の干渉害係数は `U−H` の1.0で、Oracle 補助損失の係数0.5とは独立する。
