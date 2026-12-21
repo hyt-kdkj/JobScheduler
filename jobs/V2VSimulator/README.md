@@ -23,6 +23,15 @@
 
 ## ディレクトリ一覧
 
+`iuc_mix141/`、`iuc_mix143/`、`iuc_mix145/`、`iuc_mix147/` は物理指数重み付きの 18 次元 MaxPool と current を含む Full CTDE を使う。各 5 バッチの CLI オプションは `iuc_mix129` と共通で、H120/U200 混合学習は seed 42、λ=1.0、300,000 スロット。`train.json` は学習成功後に slot 299999 で Urban 200 → Highway 120 → Urban 500 → Highway 300 を順次評価する。個別の評価・描画バッチは密度別で、各 2 ジョブ。
+
+| ディレクトリ | 窓長 / 局所次元 | 物理重み (α, β) | CF 係数 |
+|---|---|---|---|
+| `iuc_mix141/` | 300 ms / 15 | (6.0, 1.0) | 0.15 |
+| `iuc_mix143/` | 300 ms / 15 | (4.0, 2.0) | 0.15 |
+| `iuc_mix145/` | 300 ms / 15 | (4.0, 1.0) | 0.10 |
+| `iuc_mix147/` | 500 ms / 21 | (4.0, 1.0) | 0.15 |
+
 `iuc_mix117/`、`iuc_mix119/`、`iuc_mix121/`、`iuc_mix123/`、`iuc_mix125/`、`iuc_mix127/`、`iuc_mix129/`、`iuc_mix131/`、`iuc_mix133/`、`iuc_mix135/`、`iuc_mix137/`、`iuc_mix139/` は最終学習波の 12 手法。各 5 バッチで、H120/U200 混合学習は seed 42、λ=1.0、300,000 スロット。
 
 - `train.json` は学習後に slot 299999 を使い、Urban 200 → Highway 120 → Urban 500 → Highway 300 を順次評価する。
