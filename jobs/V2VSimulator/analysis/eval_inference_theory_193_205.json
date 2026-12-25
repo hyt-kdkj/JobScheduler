@@ -1,0 +1,87 @@
+{
+  "defaults": {
+    "project": "V2VSimulator"
+  },
+  "jobs": [
+    {
+      "name": "eval_inf_iuc_mix193_mt003_highway120_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 120 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.03 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_mt003_urban200_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 200 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.03 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_mt003_highway300_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 300 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.03 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_mt003_urban500_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 500 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.03 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_mt005_highway120_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 120 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.05 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_mt005_urban200_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 200 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.05 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_mt005_highway300_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 300 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.05 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_mt005_urban500_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 500 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.05 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_norm_db05_highway120_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 120 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode normalized_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.3 --move-temperature 0.2 --hold-deadband 0.5 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_norm_db05_urban200_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 200 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode normalized_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.3 --move-temperature 0.2 --hold-deadband 0.5 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_norm_db05_highway300_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 300 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode normalized_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.3 --move-temperature 0.2 --hold-deadband 0.5 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix193_norm_db05_urban500_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix193 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 500 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode normalized_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.3 --move-temperature 0.2 --hold-deadband 0.5 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix205_mt005_highway120_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix205 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 120 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.05 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix205_mt005_urban200_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix205 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 200 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.05 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix205_mt005_highway300_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix205 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 300 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.05 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix205_mt005_urban500_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix205 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 500 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode expected_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.01 --move-temperature 0.05 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix205_norm_db05_highway120_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix205 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 120 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode normalized_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.3 --move-temperature 0.2 --hold-deadband 0.5 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix205_norm_db05_urban200_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix205 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 200 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode normalized_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.3 --move-temperature 0.2 --hold-deadband 0.5 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix205_norm_db05_highway300_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix205 --harm-weight 1.0 --path-layout v2 --scenario highway --num-vehicles 300 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode normalized_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.3 --move-temperature 0.2 --hold-deadband 0.5 --training-seed 42"
+    },
+    {
+      "name": "eval_inf_iuc_mix205_norm_db05_urban500_seed10000",
+      "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1 python3 evaluate_methods.py --method iuc_mix205 --harm-weight 1.0 --path-layout v2 --scenario urban --num-vehicles 500 --mobility-trace-cache --agents Propose --analysis-only --analysis-seed 10000 --load-slot 299999 --policy-scale-mode normalized_q_boltzmann --simple-max-hold-prob 1.0 --simple-top-fraction 0.5 --simple-temperature 0.3 --move-temperature 0.2 --hold-deadband 0.5 --training-seed 42"
+    }
+  ]
+}
